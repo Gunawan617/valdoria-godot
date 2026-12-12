@@ -1,0 +1,206 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/cutscene_player.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/character_dialogue_portraits.png" id="2_portraits"]
+[ext_resource type="Texture2D" path="res://assets/sprites/final_boss_root_overlord.png" id="3_malgoth"]
+[ext_resource type="Texture2D" path="res://assets/sprites/hero_progression_spritesheet.png" id="4_hero"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npc_allies_spritesheet.png" id="5_allies"]
+[ext_resource type="Texture2D" path="res://assets/sprites/vfx_roots_and_items_spritesheet.png" id="6_vfx"]
+[ext_resource type="Texture2D" path="res://assets/tilesets/tileset_04_overgrown_root_sanctum.png" id="7_sanctum"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/bg_ending_dawn.png" id="8_dawn_bg"]
+
+[node name="EndingCutscene" type="Node2D"]
+script = ExtResource("1_script")
+cutscene_key = "ending"
+bgm_path = "res://assets/audio/bgm_ending_dawn.wav"
+next_scene_path = "res://scenes/title_screen.tscn"
+
+[node name="DawnBackdrop" type="Sprite2D" parent="."]
+centered = false
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("8_dawn_bg")
+
+[node name="BgRect" type="ColorRect" parent="."]
+offset_right = 480.0
+offset_bottom = 270.0
+color = Color(0.14, 0.07, 0.09, 0.35)
+
+[node name="Stages" type="Node2D" parent="."]
+
+[node name="boss_defeated" type="Node2D" parent="Stages"]
+
+[node name="KaelPaladin" type="Sprite2D" parent="Stages/boss_defeated"]
+position = Vector2(150, 128)
+scale = Vector2(0.35, 0.35)
+texture = ExtResource("4_hero")
+hframes = 6
+vframes = 3
+frame_coords = Vector2i(0, 2)
+
+[node name="MalgothDefeated" type="Sprite2D" parent="Stages/boss_defeated"]
+position = Vector2(320, 124)
+scale = Vector2(0.36, 0.36)
+texture = ExtResource("3_malgoth")
+hframes = 4
+vframes = 2
+frame_coords = Vector2i(3, 1)
+
+[node name="WitheringRoot" type="Sprite2D" parent="Stages/boss_defeated"]
+position = Vector2(236, 134)
+scale = Vector2(0.34, 0.34)
+texture = ExtResource("6_vfx")
+hframes = 6
+vframes = 3
+frame_coords = Vector2i(5, 0)
+
+[node name="queen_blessing" type="Node2D" parent="Stages"]
+visible = false
+
+[node name="AltarGlow" type="Sprite2D" parent="Stages/queen_blessing"]
+position = Vector2(240, 122)
+scale = Vector2(0.55, 0.55)
+texture = ExtResource("7_sanctum")
+region_enabled = true
+region_rect = Rect2(256, 384, 128, 128)
+
+[node name="KaelPaladin" type="Sprite2D" parent="Stages/queen_blessing"]
+position = Vector2(180, 128)
+scale = Vector2(0.35, 0.35)
+texture = ExtResource("4_hero")
+hframes = 6
+vframes = 3
+frame_coords = Vector2i(1, 2)
+
+[node name="HolyLight" type="Sprite2D" parent="Stages/queen_blessing"]
+position = Vector2(292, 110)
+scale = Vector2(0.42, 0.42)
+texture = ExtResource("6_vfx")
+hframes = 6
+vframes = 3
+frame_coords = Vector2i(1, 1)
+
+[node name="dawn_victory" type="Node2D" parent="Stages"]
+visible = false
+
+[node name="KaelHeroDawn" type="Sprite2D" parent="Stages/dawn_victory"]
+position = Vector2(240, 126)
+scale = Vector2(0.38, 0.38)
+texture = ExtResource("4_hero")
+hframes = 6
+vframes = 3
+frame_coords = Vector2i(0, 2)
+
+[node name="allies_dawn" type="Node2D" parent="Stages"]
+visible = false
+
+[node name="Bram" type="Sprite2D" parent="Stages/allies_dawn"]
+position = Vector2(92, 130)
+scale = Vector2(0.31, 0.31)
+texture = ExtResource("5_allies")
+hframes = 4
+vframes = 4
+frame_coords = Vector2i(1, 0)
+
+[node name="Elara" type="Sprite2D" parent="Stages/allies_dawn"]
+position = Vector2(168, 130)
+scale = Vector2(0.31, 0.31)
+texture = ExtResource("5_allies")
+hframes = 4
+vframes = 4
+frame_coords = Vector2i(3, 1)
+
+[node name="KaelCenter" type="Sprite2D" parent="Stages/allies_dawn"]
+position = Vector2(244, 126)
+scale = Vector2(0.35, 0.35)
+texture = ExtResource("4_hero")
+hframes = 6
+vframes = 3
+frame_coords = Vector2i(0, 2)
+
+[node name="Vex" type="Sprite2D" parent="Stages/allies_dawn"]
+position = Vector2(318, 130)
+scale = Vector2(0.31, 0.31)
+texture = ExtResource("5_allies")
+hframes = 4
+vframes = 4
+frame_coords = Vector2i(2, 2)
+flip_h = true
+
+[node name="SirAldric" type="Sprite2D" parent="Stages/allies_dawn"]
+position = Vector2(390, 130)
+scale = Vector2(0.31, 0.31)
+texture = ExtResource("5_allies")
+hframes = 4
+vframes = 4
+frame_coords = Vector2i(3, 3)
+flip_h = true
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="ChapterLabel" type="Label" parent="UI"]
+offset_left = 14.0
+offset_top = 10.0
+offset_right = 466.0
+offset_bottom = 30.0
+text = "ENDING I"
+horizontal_alignment = 1
+
+[node name="PromptLabel" type="Label" parent="UI"]
+offset_left = 300.0
+offset_top = 158.0
+offset_right = 466.0
+offset_bottom = 176.0
+text = "[Space / J] Lanjut >>"
+horizontal_alignment = 2
+
+[node name="DialogMargin" type="MarginContainer" parent="UI"]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = -94.0
+offset_right = -12.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="Panel" type="PanelContainer" parent="UI/DialogMargin"]
+layout_mode = 2
+
+[node name="HBox" type="HBoxContainer" parent="UI/DialogMargin/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="PortraitBox" type="Control" parent="UI/DialogMargin/Panel/HBox"]
+custom_minimum_size = Vector2(76, 76)
+layout_mode = 2
+
+[node name="PortraitSprite" type="Sprite2D" parent="UI/DialogMargin/Panel/HBox/PortraitBox"]
+position = Vector2(38, 38)
+scale = Vector2(0.28, 0.28)
+texture = ExtResource("2_portraits")
+hframes = 4
+vframes = 3
+frame = 0
+
+[node name="VBox" type="VBoxContainer" parent="UI/DialogMargin/Panel/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="SpeakerLabel" type="Label" parent="UI/DialogMargin/Panel/HBox/VBox"]
+layout_mode = 2
+text = "Speaker"
+
+[node name="BodyLabel" type="RichTextLabel" parent="UI/DialogMargin/Panel/HBox/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+text = "..."
+fit_content = false
+scroll_active = false
+
+[node name="FadeRect" type="ColorRect" parent="UI"]
+offset_right = 480.0
+offset_bottom = 270.0
+mouse_filter = 2
+color = Color(0, 0, 0, 0)

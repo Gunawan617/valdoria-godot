@@ -1,0 +1,59 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/main_game.gd" id="1_world"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://scenes/game_hud.tscn" id="3_hud"]
+[ext_resource type="PackedScene" path="res://scenes/dialogue_box.tscn" id="4_dlg"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/bg_act1_moonlit_entrance.png" id="5_bg1"]
+
+[node name="MainGame" type="Node2D"]
+script = ExtResource("1_world")
+
+[node name="ParallaxBg" type="ParallaxBackground" parent="."]
+
+[node name="FarLayer" type="ParallaxLayer" parent="ParallaxBg"]
+motion_scale = Vector2(0.18, 0.18)
+motion_mirroring = Vector2(480, 270)
+
+[node name="BgSpriteA" type="Sprite2D" parent="ParallaxBg/FarLayer"]
+centered = false
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("5_bg1")
+
+[node name="BgSpriteB" type="Sprite2D" parent="ParallaxBg/FarLayer"]
+modulate = Color(1, 1, 1, 0)
+centered = false
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("5_bg1")
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+z_index = 2
+position = Vector2(74, 232)
+
+[node name="Camera2D" type="Camera2D" parent="Player"]
+position = Vector2(0, -36)
+limit_left = 0
+limit_top = 0
+limit_right = 960
+limit_bottom = 288
+position_smoothing_enabled = true
+position_smoothing_speed = 8.0
+
+[node name="AtmosphereParticles" type="CPUParticles2D" parent="Player/Camera2D"]
+position = Vector2(0, -10)
+amount = 28
+lifetime = 4.2
+emission_shape = 3
+emission_rect_extents = Vector2(260, 140)
+direction = Vector2(-1, 0.3)
+spread = 35.0
+gravity = Vector2(0, -4)
+initial_velocity_min = 6.0
+initial_velocity_max = 18.0
+scale_amount_min = 1.0
+scale_amount_max = 2.2
+color = Color(0.85, 0.78, 1, 0.42)
+
+[node name="GameHUD" parent="." instance=ExtResource("3_hud")]
+
+[node name="GothicDialogueBox" parent="." instance=ExtResource("4_dlg")]

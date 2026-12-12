@@ -1,0 +1,143 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
+[ext_resource type="PackedScene" path="res://scenes/dialogue_box.tscn" id="2_dlg"]
+[ext_resource type="Script" path="res://scripts/npc_ally.gd" id="3_npc_script"]
+[ext_resource type="Script" path="res://scripts/story_boss.gd" id="4_boss_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npc_allies_spritesheet.png" id="5_npc_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/villains_lieutenants_spritesheet.png" id="6_vil_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/elite_minions_root_infected_spritesheet.png" id="7_min_tex"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_floor"]
+size = Vector2(960, 32)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_npc"]
+size = Vector2(28, 48)
+
+[node name="WorldCastShowcase" type="Node2D"]
+
+[node name="NightBg" type="ColorRect" parent="."]
+offset_right = 480.0
+offset_bottom = 270.0
+color = Color(0.082, 0.063, 0.125, 1)
+
+[node name="Ground" type="StaticBody2D" parent="."]
+position = Vector2(240, 246)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Ground"]
+shape = SubResource("RectangleShape2D_floor")
+
+[node name="Player" parent="." instance=ExtResource("1_player")]
+position = Vector2(44, 228)
+
+[node name="BramBlacksmith" type="Area2D" parent="."]
+position = Vector2(104, 228)
+script = ExtResource("3_npc_script")
+ally_role = 0
+default_dialogue_id = "bram_tier1"
+paladin_dialogue_id = "bram_tier3"
+
+[node name="Sprite2D" type="Sprite2D" parent="BramBlacksmith"]
+position = Vector2(0, -28)
+scale = Vector2(0.23, 0.23)
+texture = ExtResource("5_npc_tex")
+hframes = 4
+vframes = 4
+frame_coords = Vector2i(0, 0)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BramBlacksmith"]
+position = Vector2(0, -24)
+shape = SubResource("RectangleShape2D_npc")
+
+[node name="ElaraHerbalist" type="Area2D" parent="."]
+position = Vector2(154, 228)
+script = ExtResource("3_npc_script")
+ally_role = 1
+default_dialogue_id = "elara_intro"
+
+[node name="Sprite2D" type="Sprite2D" parent="ElaraHerbalist"]
+position = Vector2(0, -28)
+scale = Vector2(0.23, 0.23)
+texture = ExtResource("5_npc_tex")
+hframes = 4
+vframes = 4
+frame_coords = Vector2i(0, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ElaraHerbalist"]
+position = Vector2(0, -24)
+shape = SubResource("RectangleShape2D_npc")
+
+[node name="VexPeddler" type="Area2D" parent="."]
+position = Vector2(204, 228)
+script = ExtResource("3_npc_script")
+ally_role = 2
+default_dialogue_id = "vex_intro"
+
+[node name="Sprite2D" type="Sprite2D" parent="VexPeddler"]
+position = Vector2(0, -28)
+scale = Vector2(0.23, 0.23)
+texture = ExtResource("5_npc_tex")
+hframes = 4
+vframes = 4
+frame_coords = Vector2i(0, 2)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="VexPeddler"]
+position = Vector2(0, -24)
+shape = SubResource("RectangleShape2D_npc")
+
+[node name="SirAldricMentor" type="Area2D" parent="."]
+position = Vector2(254, 228)
+script = ExtResource("3_npc_script")
+ally_role = 3
+default_dialogue_id = "aldric_intro"
+
+[node name="Sprite2D" type="Sprite2D" parent="SirAldricMentor"]
+position = Vector2(0, -28)
+scale = Vector2(0.23, 0.23)
+texture = ExtResource("5_npc_tex")
+hframes = 4
+vframes = 4
+frame_coords = Vector2i(0, 3)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SirAldricMentor"]
+position = Vector2(0, -24)
+shape = SubResource("RectangleShape2D_npc")
+
+[node name="WardenBramble" type="CharacterBody2D" parent="."]
+position = Vector2(330, 228)
+script = ExtResource("4_boss_script")
+villain_id = 2
+
+[node name="Sprite2D" type="Sprite2D" parent="WardenBramble"]
+position = Vector2(0, -34)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("6_vil_tex")
+hframes = 4
+vframes = 3
+frame_coords = Vector2i(0, 2)
+
+[node name="LadyVespera" type="Sprite2D" parent="."]
+position = Vector2(386, 174)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("6_vil_tex")
+hframes = 4
+vframes = 3
+frame_coords = Vector2i(0, 1)
+
+[node name="InquisitorMorvane" type="Sprite2D" parent="."]
+position = Vector2(438, 174)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("6_vil_tex")
+hframes = 4
+vframes = 3
+frame_coords = Vector2i(0, 0)
+
+[node name="RootPeasantPreview" type="Sprite2D" parent="."]
+position = Vector2(328, 108)
+scale = Vector2(0.22, 0.22)
+texture = ExtResource("7_min_tex")
+hframes = 4
+vframes = 4
+frame_coords = Vector2i(0, 0)
+
+[node name="GothicDialogueBox" parent="." instance=ExtResource("2_dlg")]

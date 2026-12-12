@@ -1,0 +1,197 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/game_hud.gd" id="1_hud"]
+[ext_resource type="Texture2D" path="res://assets/sprites/character_dialogue_portraits.png" id="2_portraits"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.06, 0.04, 0.12, 0.9)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.76, 0.62, 0.28, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+content_margin_left = 4.0
+content_margin_top = 3.0
+content_margin_right = 5.0
+content_margin_bottom = 3.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hp_bg"]
+bg_color = Color(0.12, 0.04, 0.08, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.68, 0.56, 0.24, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hp_fill"]
+bg_color = Color(0.16, 0.52, 0.92, 1)
+border_width_top = 1
+border_color = Color(0.55, 0.84, 1, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_boss_bg"]
+bg_color = Color(0.08, 0.02, 0.05, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.66, 0.52, 0.22, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_boss_fill"]
+bg_color = Color(0.76, 0.12, 0.22, 1)
+border_width_top = 1
+border_color = Color(1, 0.42, 0.48, 1)
+
+[node name="GameHUD" type="CanvasLayer"]
+layer = 5
+script = ExtResource("1_hud")
+
+[node name="TopLeft" type="PanelContainer" parent="."]
+offset_left = 6.0
+offset_top = 6.0
+offset_right = 236.0
+offset_bottom = 60.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="HBox" type="HBoxContainer" parent="TopLeft"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="PortraitFrame" type="Control" parent="TopLeft/HBox"]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+
+[node name="PortraitSprite" type="Sprite2D" parent="TopLeft/HBox/PortraitFrame"]
+position = Vector2(22, 22)
+scale = Vector2(0.175, 0.175)
+texture = ExtResource("2_portraits")
+hframes = 4
+vframes = 3
+frame_coords = Vector2i(0, 0)
+
+[node name="Stats" type="VBoxContainer" parent="TopLeft/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="TierLabel" type="Label" parent="TopLeft/HBox/Stats"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.85, 0.52, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 9
+text = "Tier 1: Ragged Peasant"
+
+[node name="HpBar" type="ProgressBar" parent="TopLeft/HBox/Stats"]
+custom_minimum_size = Vector2(0, 13)
+layout_mode = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_hp_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_hp_fill")
+max_value = 70.0
+value = 70.0
+show_percentage = false
+
+[node name="HpText" type="Label" parent="TopLeft/HBox/Stats/HpBar"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 8
+text = "HP 70 / 70"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ResLabel" type="Label" parent="TopLeft/HBox/Stats"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.9, 0.98, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 9
+text = "Gold: 0g   |   Potion [H]: 1"
+
+[node name="ZoneLabel" type="Label" parent="."]
+offset_left = 240.0
+offset_top = 8.0
+offset_right = 474.0
+offset_bottom = 24.0
+theme_override_colors/font_color = Color(0.96, 0.86, 0.55, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 9
+text = "Act 1: Reruntuhan Desa & Gerbang Luar"
+horizontal_alignment = 2
+
+[node name="ControlsHint" type="Label" parent="."]
+offset_left = 6.0
+offset_top = 254.0
+offset_right = 474.0
+offset_bottom = 268.0
+theme_override_colors/font_color = Color(0.82, 0.82, 0.92, 0.85)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 7
+text = "[A/D] Move  [Space] Jump  [J] Attack  [K] Dash  [H] Potion  [G] Leaf  [E] Interact  [M] Map"
+horizontal_alignment = 1
+
+[node name="ToastLabel" type="Label" parent="."]
+offset_left = 30.0
+offset_top = 64.0
+offset_right = 450.0
+offset_bottom = 84.0
+theme_override_colors/font_color = Color(1, 0.92, 0.58, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 10
+text = ""
+horizontal_alignment = 1
+
+[node name="BossBarBox" type="VBoxContainer" parent="."]
+visible = false
+offset_left = 74.0
+offset_top = 226.0
+offset_right = 406.0
+offset_bottom = 262.0
+
+[node name="BossNameLabel" type="Label" parent="BossBarBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.82, 0.48, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 9
+text = "LORD MALGOTH, THE ROOT-GORGED OVERLORD"
+horizontal_alignment = 1
+
+[node name="BossHpBar" type="ProgressBar" parent="BossBarBox"]
+custom_minimum_size = Vector2(0, 13)
+layout_mode = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_boss_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_boss_fill")
+max_value = 560.0
+value = 560.0
+show_percentage = false
+
+[node name="GameOverPanel" type="CenterContainer" parent="."]
+visible = false
+offset_right = 480.0
+offset_bottom = 270.0
+
+[node name="Panel" type="PanelContainer" parent="GameOverPanel"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="VBox" type="VBoxContainer" parent="GameOverPanel/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="GameOverPanel/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.28, 0.32, 1)
+theme_override_font_sizes/font_size = 16
+text = "KAEL GUGUR DI KASTIL VALDORIA"
+horizontal_alignment = 1
+
+[node name="Sub" type="Label" parent="GameOverPanel/Panel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+text = "Tekan [R] untuk Bangkit di Checkpoint Terakhir"
+horizontal_alignment = 1

@@ -1,0 +1,180 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
+[ext_resource type="PackedScene" path="res://scenes/final_boss.tscn" id="2_boss"]
+[ext_resource type="Texture2D" path="res://assets/tilesets/gothic_castle_tileset.png" id="3_tiles"]
+[ext_resource type="Script" path="res://scripts/enemy_minion.gd" id="4_minion_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/minion_enemies_spritesheet.png" id="5_minion_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/mid_bosses_spritesheet.png" id="6_midboss_tex"]
+[ext_resource type="AudioStream" path="res://assets/audio/bgm_boss_root_overlord.wav" id="7_boss_bgm"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/bg_act3_royal_corridor.png" id="8_corridor_bg"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_floor"]
+size = Vector2(640, 32)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_minion"]
+size = Vector2(20, 40)
+
+[node name="AssetShowcase" type="Node2D"]
+
+[node name="RoyalCorridorBg" type="Sprite2D" parent="."]
+centered = false
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("8_corridor_bg")
+
+[node name="StainedGlassLeft" type="Sprite2D" parent="."]
+position = Vector2(112, 130)
+scale = Vector2(0.6, 0.6)
+texture = ExtResource("3_tiles")
+region_enabled = true
+region_rect = Rect2(768, 128, 128, 128)
+
+[node name="StainedGlassRight" type="Sprite2D" parent="."]
+position = Vector2(368, 130)
+scale = Vector2(0.6, 0.6)
+texture = ExtResource("3_tiles")
+region_enabled = true
+region_rect = Rect2(896, 128, 128, 128)
+
+[node name="CastleDoorCenter" type="Sprite2D" parent="."]
+position = Vector2(240, 198)
+scale = Vector2(0.55, 0.55)
+texture = ExtResource("3_tiles")
+region_enabled = true
+region_rect = Rect2(512, 384, 128, 128)
+
+[node name="TorchLeft" type="Sprite2D" parent="."]
+position = Vector2(176, 174)
+scale = Vector2(0.45, 0.45)
+texture = ExtResource("3_tiles")
+region_enabled = true
+region_rect = Rect2(0, 384, 128, 128)
+
+[node name="TorchRight" type="Sprite2D" parent="."]
+position = Vector2(304, 174)
+scale = Vector2(0.45, 0.45)
+texture = ExtResource("3_tiles")
+region_enabled = true
+region_rect = Rect2(0, 384, 128, 128)
+
+[node name="CastleFloor" type="StaticBody2D" parent="."]
+position = Vector2(240, 246)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="CastleFloor"]
+shape = SubResource("RectangleShape2D_floor")
+
+[node name="FloorVisuals" type="Node2D" parent="CastleFloor"]
+
+[node name="Tile1" type="Sprite2D" parent="CastleFloor/FloorVisuals"]
+position = Vector2(-216, 0)
+scale = Vector2(0.38, 0.38)
+texture = ExtResource("3_tiles")
+region_enabled = true
+region_rect = Rect2(128, 0, 128, 128)
+
+[node name="Tile2" type="Sprite2D" parent="CastleFloor/FloorVisuals"]
+position = Vector2(-168, 0)
+scale = Vector2(0.38, 0.38)
+texture = ExtResource("3_tiles")
+region_enabled = true
+region_rect = Rect2(128, 0, 128, 128)
+
+[node name="Tile3" type="Sprite2D" parent="CastleFloor/FloorVisuals"]
+position = Vector2(-120, 0)
+scale = Vector2(0.38, 0.38)
+texture = ExtResource("3_tiles")
+region_enabled = true
+region_rect = Rect2(128, 0, 128, 128)
+
+[node name="Tile4" type="Sprite2D" parent="CastleFloor/FloorVisuals"]
+position = Vector2(-72, 0)
+scale = Vector2(0.38, 0.38)
+texture = ExtResource("3_tiles")
+region_enabled = true
+region_rect = Rect2(128, 0, 128, 128)
+
+[node name="Tile5" type="Sprite2D" parent="CastleFloor/FloorVisuals"]
+position = Vector2(-24, 0)
+scale = Vector2(0.38, 0.38)
+texture = ExtResource("3_tiles")
+region_enabled = true
+region_rect = Rect2(128, 0, 128, 128)
+
+[node name="Tile6" type="Sprite2D" parent="CastleFloor/FloorVisuals"]
+position = Vector2(24, 0)
+scale = Vector2(0.38, 0.38)
+texture = ExtResource("3_tiles")
+region_enabled = true
+region_rect = Rect2(128, 0, 128, 128)
+
+[node name="Tile7" type="Sprite2D" parent="CastleFloor/FloorVisuals"]
+position = Vector2(72, 0)
+scale = Vector2(0.38, 0.38)
+texture = ExtResource("3_tiles")
+region_enabled = true
+region_rect = Rect2(128, 0, 128, 128)
+
+[node name="Tile8" type="Sprite2D" parent="CastleFloor/FloorVisuals"]
+position = Vector2(120, 0)
+scale = Vector2(0.38, 0.38)
+texture = ExtResource("3_tiles")
+region_enabled = true
+region_rect = Rect2(128, 0, 128, 128)
+
+[node name="Tile9" type="Sprite2D" parent="CastleFloor/FloorVisuals"]
+position = Vector2(168, 0)
+scale = Vector2(0.38, 0.38)
+texture = ExtResource("3_tiles")
+region_enabled = true
+region_rect = Rect2(128, 0, 128, 128)
+
+[node name="Tile10" type="Sprite2D" parent="CastleFloor/FloorVisuals"]
+position = Vector2(216, 0)
+scale = Vector2(0.38, 0.38)
+texture = ExtResource("3_tiles")
+region_enabled = true
+region_rect = Rect2(128, 0, 128, 128)
+
+[node name="Player" parent="." instance=ExtResource("1_player")]
+position = Vector2(88, 228)
+
+[node name="SkeletonMinion" type="CharacterBody2D" parent="."]
+position = Vector2(210, 228)
+script = ExtResource("4_minion_script")
+minion_type = 0
+patrol_distance = 36.0
+
+[node name="Sprite2D" type="Sprite2D" parent="SkeletonMinion"]
+position = Vector2(0, -28)
+scale = Vector2(0.24, 0.24)
+texture = ExtResource("5_minion_tex")
+hframes = 4
+vframes = 4
+frame = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SkeletonMinion"]
+position = Vector2(0, -20)
+shape = SubResource("RectangleShape2D_minion")
+
+[node name="MidBossPreview" type="Sprite2D" parent="."]
+position = Vector2(240, 82)
+scale = Vector2(0.22, 0.22)
+texture = ExtResource("6_midboss_tex")
+hframes = 4
+vframes = 2
+frame = 0
+
+[node name="FinalBossRootOverlord" parent="." instance=ExtResource("2_boss")]
+position = Vector2(382, 228)
+
+[node name="ControlsLabel" type="Label" parent="."]
+offset_left = 10.0
+offset_top = 8.0
+offset_right = 470.0
+offset_bottom = 32.0
+text = "A/D: Gerak | W/Space: Lompat | J/Z: Serang | U: Upgrade Tier Armor (Miskin -> Paladin)"
+
+[node name="BossBgmPlayer" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("7_boss_bgm")
+volume_db = -5.0
+autoplay = true

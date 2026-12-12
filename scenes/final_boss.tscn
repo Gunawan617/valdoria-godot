@@ -1,0 +1,24 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/final_boss_root_overlord.gd" id="1_boss"]
+[ext_resource type="Texture2D" path="res://assets/sprites/final_boss_root_overlord.png" id="2_boss_tex"]
+[ext_resource type="PackedScene" path="res://scenes/root_spike.tscn" id="3_root"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_boss"]
+size = Vector2(64, 84)
+
+[node name="FinalBossRootOverlord" type="CharacterBody2D" groups=["boss"]]
+script = ExtResource("1_boss")
+root_spike_scene = ExtResource("3_root")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(0, -52)
+scale = Vector2(0.32, 0.32)
+texture = ExtResource("2_boss_tex")
+hframes = 4
+vframes = 2
+frame = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -42)
+shape = SubResource("RectangleShape2D_boss")

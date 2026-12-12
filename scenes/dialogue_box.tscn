@@ -1,0 +1,76 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/dialogue_box.gd" id="1_dlg"]
+[ext_resource type="Texture2D" path="res://assets/sprites/character_dialogue_portraits.png" id="2_portraits"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dlg"]
+bg_color = Color(0.05, 0.03, 0.11, 0.94)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.78, 0.64, 0.3, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+
+[node name="GothicDialogueBox" type="CanvasLayer" groups=["dialogue_box"]]
+layer = 10
+script = ExtResource("1_dlg")
+portrait_texture = ExtResource("2_portraits")
+
+[node name="MarginContainer" type="MarginContainer" parent="."]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = -94.0
+offset_right = -12.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="PanelContainer" type="PanelContainer" parent="MarginContainer"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_dlg")
+
+[node name="HBox" type="HBoxContainer" parent="MarginContainer/PanelContainer"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="PortraitHolder" type="Control" parent="MarginContainer/PanelContainer/HBox"]
+custom_minimum_size = Vector2(72, 72)
+layout_mode = 2
+
+[node name="PortraitSprite" type="Sprite2D" parent="MarginContainer/PanelContainer/HBox/PortraitHolder"]
+position = Vector2(36, 36)
+scale = Vector2(0.27, 0.27)
+texture = ExtResource("2_portraits")
+hframes = 4
+vframes = 3
+frame = 0
+
+[node name="VBox" type="VBoxContainer" parent="MarginContainer/PanelContainer/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="SpeakerLabel" type="Label" parent="MarginContainer/PanelContainer/HBox/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.85, 0.5, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 11
+text = "Bram, Pandai Besi Tua"
+
+[node name="BodyLabel" type="RichTextLabel" parent="MarginContainer/PanelContainer/HBox/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 10
+text = "Selamat datang di Valdoria..."
+fit_content = false
+scroll_active = false
