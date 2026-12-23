@@ -61,8 +61,19 @@ func _on_body_entered(body: Node2D) -> void:
 		return
 	cooldown = 2.0
 	var p := body as HeroPlayer
-	p.apply_tier(p.current_tier, true)
+	var base_max: int = p.TIER_STATS[p.current_tier]["max_hp"]
+	var eff_max := StoryState.get_effective_max_hp(base_max)
+	var cap_pct := 0.70 if StoryState.red_hp >= 30 else (0.85 if StoryState.red_hp >= 18 else 1.0)
+	var target_hp := mini(eff_max, int(eff_max * cap_pct) + (int(eff_max * 0.10) if StoryState.has_perk("Dorin") else 0))
+	p.hp = maxi(p.hp, target_hp)
+	p.emit_signal("hp_changed", p.hp, eff_max)
 	p.slow_timer = 0.0
 	p.checkpoint_position = global_position + Vector2(0, -1)
-	p.emit_signal("status_toast", "GAME SAVED — HP fully restored at the Sanctuary Altar!")
+	var pnd_cap := 45 if StoryState.has_perk("Salma") else 40
+	var pnd_gain := 15 if StoryState.has_perk("Salma") else 10
+	StoryState.add_pendant_charge(pnd_gain, pnd_cap)
+	var world := get_tree().get_first_node_in_group("main_world")
+	if world and world.has_method("save_game_progress"):
+		world.save_game_progress()
+	p.emit_signal("status_toast", "GAME SAVED TO DISK — Sanctuary Rest (+%d%% Charge)" % pnd_gain)
 	emit_signal("saved", global_position)

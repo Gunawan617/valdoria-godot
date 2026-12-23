@@ -3,63 +3,231 @@
     "title": "Valdoria: Root of the Curse (Rise from Rags)",
     "premise": "Castle Valdoria is a giant digestive system. Lord Malgoth, the treasurer who poisoned the Queen, planted her as the Cursed Tree and forces her to feed him. Archinquisitor Morvane's Plague Order burns granaries, calls villages 'infected', and lets roots swallow the people. Lady Vespera distils their sap into red draughts, some for Malgoth, some sold back to the poor as 'healing potions'. Kael, a starving boy, steals a sack of wheat for his feverish sister Lira and unknowingly carries the Queen's Pendant, her heart-seed. The village burns and Lira is swallowed before his eyes. Kael swears to bring her home. On the way he learns Lira is alive, that he has been drinking his neighbours, and that almost everyone who helped him was hiding something.",
     "potion_threshold": 10,
-    "potion_note": "potions_drunk rises every time Kael drinks a red potion (H/Q). At >= potion_threshold the Plant ending locks: the seed refuses hands that drank its people. Harvest needs potions_drunk <= 3.",
+    "potion_note": "potions_drunk rises every time Kael drinks a red potion (H/Q) or a Gift Bottle. At >= potion_threshold (10) the Plant ending locks. Harvest needs potions_drunk <= 3. red_hp (Sap Hunger, see mechanics_v2.json) is the felt cost; it rises 3 per potion and can be lowered by Book of Names atonement.",
     "zones": {
-      "jaws": ["camp", "bridge", "tower", "secret", "warden"],
-      "stomach": ["descent", "crypt", "vespera"],
-      "heart": ["sanctuary", "gallery", "clock", "chapel"],
-      "belly": ["approach", "memory", "throne"]
+      "prologue": [
+        "chaos_slums",
+        "chaos_square",
+        "chaos_gate_run"
+      ],
+      "jaws": [
+        "camp",
+        "gatehouse",
+        "bridge",
+        "bridge_keep",
+        "tower",
+        "secret",
+        "warden_vigil",
+        "warden"
+      ],
+      "throat": [
+        "throat_1",
+        "throat_2",
+        "throat_3"
+      ],
+      "stomach": [
+        "descent",
+        "crypt",
+        "vat_hall",
+        "distillery",
+        "vespera"
+      ],
+      "veins": [
+        "veins_1",
+        "veins_2"
+      ],
+      "heart": [
+        "sanctuary",
+        "gallery",
+        "gallery_wing",
+        "clock",
+        "chapel"
+      ],
+      "belly": [
+        "approach",
+        "root_garden",
+        "gardener_arena",
+        "memory",
+        "throne"
+      ]
     },
     "room_titles": {
       "chaos_slums": "Burning Slums",
       "chaos_square": "Square of the Culling",
       "chaos_gate_run": "Barricade Road",
       "camp": "Jaws I: Outer Gate Camp",
-      "bridge": "Jaws II: Outer Wall Bridge",
-      "tower": "Jaws III: Outer Wall Tower",
+      "bridge": "Jaws III: Outer Wall Bridge",
+      "tower": "Jaws V: Outer Wall Tower",
       "secret": "Hidden Armory",
-      "warden": "Jaws IV: Warden's Arena",
+      "warden": "Jaws VII: Warden's Arena",
       "descent": "Stomach I: Catacomb Well",
       "crypt": "Stomach II: Hall of Tombs",
-      "vespera": "Stomach III: Blood Laboratory",
+      "vespera": "Stomach V: Blood Laboratory",
       "sanctuary": "Heart I: Sanctuary Chamber",
       "gallery": "Heart II: Royal Gallery",
-      "clock": "Heart III: Clock Tower",
-      "chapel": "Heart IV: Inquisitor's Chapel",
+      "clock": "Heart IV: Clock Tower",
+      "chapel": "Heart V: Inquisitor's Chapel",
       "approach": "Belly I: Sanctum Gate",
-      "memory": "Belly II: The Queen's Memory",
-      "throne": "Belly III: Malgoth's Throne"
+      "memory": "Belly IV: The Queen's Memory",
+      "throne": "Belly V: Malgoth's Throne",
+      "gatehouse": "Jaws II: Gatehouse",
+      "bridge_keep": "Jaws IV: Keeper's Toll",
+      "warden_vigil": "Jaws VI: Warden's Vigil",
+      "throat_1": "Throat I: Hunters' Checkpoint",
+      "throat_2": "Throat II: Hunter Captain's Hall",
+      "throat_3": "Throat III: Refugee Alcove",
+      "vat_hall": "Stomach III: Vat Hall",
+      "distillery": "Stomach IV: Distillery",
+      "veins_1": "Veins I: The Climb",
+      "veins_2": "Veins II: The Fall",
+      "gallery_wing": "Heart III: Handmaidens' Wing",
+      "root_garden": "Belly II: Root Garden",
+      "gardener_arena": "Belly III: Gardener's Arena"
     },
     "acts": [
-      { "act": 0, "zone": "Act 0 - Harvest Night", "boss": "Plague Order & the Root Surge", "summary": "Kael's village burns under a 'quarantine'. Lira is swallowed. He flees to the Outer Gate carrying a pendant he does not understand." },
-      { "act": 1, "zone": "The Jaws", "boss": "Warden Bramble-Husk", "summary": "Kael learns to fight and to forge. The Warden was a man bound by his own oath. Kael must decide whether to spare him." },
-      { "act": 2, "zone": "The Stomach", "boss": "Lady Vespera, the Blood Alchemist", "summary": "The red potions are his neighbours. Kael must decide whether to keep drinking. Vespera reveals she is Malgoth's sister and wants him dead." },
-      { "act": 3, "zone": "The Heart", "boss": "Archinquisitor Morvane", "summary": "There was no plague. Morvane's ledger proves the Queen signed the quarantine law, and that an ally sold her escape route. Kael decides what to do with the proof." },
-      { "act": 4, "zone": "The Belly", "boss": "Lord Malgoth, the Root-Gorged", "summary": "Kael finds Lira's cocoon, faces Malgoth's bargain, and chooses: Plant, Burn, Feed, or Harvest." }
+      {
+        "act": 0,
+        "zone": "Act 0 - Harvest Night",
+        "boss": "Plague Order & the Root Surge",
+        "summary": "A pure escape. Kael flees a burning village while the fire advances; stopping for Mina costs ground. He reaches the Outer Gate carrying a pendant he does not understand."
+      },
+      {
+        "act": 1,
+        "zone": "The Jaws",
+        "boss": "Toll-Keeper Hale / Warden Bramble-Husk",
+        "summary": "Kael learns backdash and to cut roots. The Warden was a man bound by his oath. Whether Kael spares him decides whether Bramwell can hold a gate later."
+      },
+      {
+        "act": 2,
+        "zone": "The Throat",
+        "boss": "Hunter Captain Varro",
+        "summary": "The Order hunts Kael through the neck of the castle, but their orders say 'let him pass'. At the Refugee Alcove a siege forces Kael to choose who he can protect: Bram or Aldric."
+      },
+      {
+        "act": 3,
+        "zone": "The Stomach",
+        "boss": "Lady Vespera, the Blood Alchemist",
+        "summary": "Kael pieces together the truth about the red potions from clues, not a speech. The hunger choice becomes a permanent cost. Vespera only confirms what Kael already suspects."
+      },
+      {
+        "act": 4,
+        "zone": "The Veins",
+        "boss": "(chase) the Cull Line",
+        "summary": "A pure pursuit: Morvane's fire runs behind Kael through the blood vessels. Vex is trapped on the way; saving him costs seconds that matter."
+      },
+      {
+        "act": 5,
+        "zone": "The Heart",
+        "boss": "Archinquisitor Morvane",
+        "summary": "There was no plague. Morvane's ledger shows the Queen signed the quarantine law and an ally sold her escape route. Kael decides what to do with the proof."
+      },
+      {
+        "act": 6,
+        "zone": "The Belly",
+        "boss": "Root Gardener Oswin / Lord Malgoth, the Root-Gorged",
+        "summary": "Kael finds Lira's cocoon, faces the gardener who tended the Tree, then Malgoth's bargain, and chooses: Plant, Burn, Feed, or Harvest."
+      }
     ],
     "motif": {
       "object": "warm raisin bread",
       "lullaby": "Lira hums without words. The same hum comes from every cocoon.",
       "usage": "Prologue I (Lira's promise), cocoon_act1-4 (the hum gets clearer), and the closing image of each ending."
     },
-    "villagers": ["Dorin (baker)", "Senna (seamstress)", "Tarun", "Hesti", "Galen", "Ruma", "Pip", "Hobb", "Nara (handmaiden)", "Salma (handmaiden)", "Bima", "Orin", "Margit", "Teo"],
+    "villagers": [
+      "Dorin (baker)",
+      "Senna (seamstress)",
+      "Tarun",
+      "Hesti",
+      "Galen",
+      "Ruma",
+      "Pip",
+      "Hobb",
+      "Nara (handmaiden)",
+      "Salma (handmaiden)",
+      "Bima",
+      "Orin",
+      "Margit",
+      "Teo"
+    ],
     "potion_naming": {
       "before_reveal": "Healing Potion",
       "after_reveal_template": "{name}'s Draught",
-      "names_pool": ["Dorin", "Senna", "Tarun", "Hesti", "Galen", "Ruma", "Pip", "Hobb", "Nara", "Salma", "Bima", "Orin", "Margit", "Teo"],
-      "trigger": "After boss_vespera_outro, rename the potion item in inventory and HUD."
+      "names_pool": [
+        "Dorin",
+        "Senna",
+        "Tarun",
+        "Hesti",
+        "Galen",
+        "Ruma",
+        "Pip",
+        "Hobb",
+        "Nara",
+        "Salma",
+        "Bima",
+        "Orin",
+        "Margit",
+        "Teo"
+      ],
+      "trigger": "FIRST of: (a) distillery_labels read, (b) boss_vespera_outro. Rename the potion item in inventory and HUD, and play choice_hunger."
     },
     "hidden_ending": {
       "id": "panen",
-      "requires": "names submitted to Elara's Book of Names == 7 and potions_drunk <= 3",
-      "note": "Appears as a fourth choice only when satisfied."
+      "requires": "all 7 name notes submitted to Elara (14 names) AND potions_drunk <= 3 AND elara_forgiven",
+      "note": "Fixes the old '== 7' ambiguity (7 notes, 14 names). Appears as a fourth choice only when satisfied."
     },
-    "lore_note_total": 7
+    "lore_note_total": 10,
+    "name_note_total": 7,
+    "motif_addition": "Bread is a currency of guilt: every time Kael eats or drinks something that was someone's, a loaf icon is crossed out in the Debt List."
   },
   "portraits": {
-    "kael_tier1": [0, 0], "kael_tier2": [1, 0], "kael_tier3": [2, 0], "sir_aldric": [3, 0],
-    "bram_blacksmith": [0, 1], "elara_herbalist": [1, 1], "vex_peddler": [2, 1], "queen_spirit": [3, 1],
-    "lord_malgoth": [0, 2], "inquisitor_morvane": [1, 2], "lady_vespera": [2, 2], "warden_bramble": [3, 2]
+    "kael_tier1": [
+      0,
+      0
+    ],
+    "kael_tier2": [
+      1,
+      0
+    ],
+    "kael_tier3": [
+      2,
+      0
+    ],
+    "sir_aldric": [
+      3,
+      0
+    ],
+    "bram_blacksmith": [
+      0,
+      1
+    ],
+    "elara_herbalist": [
+      1,
+      1
+    ],
+    "vex_peddler": [
+      2,
+      1
+    ],
+    "queen_spirit": [
+      3,
+      1
+    ],
+    "lord_malgoth": [
+      0,
+      2
+    ],
+    "inquisitor_morvane": [
+      1,
+      2
+    ],
+    "lady_vespera": [
+      2,
+      2
+    ],
+    "warden_bramble": [
+      3,
+      2
+    ]
   },
   "voice_guide": {
     "kael": "Tier 1 angry and explosive. Tier 2 bitter and wounded. Tier 3 calm, short sentences, resolved.",
@@ -74,339 +242,2347 @@
   },
   "cutscenes": {
     "prologue": [
-      { "chapter": "PROLOGUE I - WARM BREAD", "speaker": "Lira", "portrait": "", "stage": "home_fever", "cg": "res://assets/cutscenes/prologue_05_kael_oath.png", "camera": "zoom_in", "particles": "dust", "bg_tint": [0.2, 0.14, 0.09],
-        "text": "Brother... sorry, I couldn't finish the porridge. When I'm better, let's eat warm bread. The kind with raisins. Promise?" },
-      { "chapter": "PROLOGUE II - A SACK OF WHEAT", "speaker": "Kael (Peasant)", "portrait": "kael_tier1", "stage": "kael_departure", "cg": "res://assets/cutscenes/prologue_06_outer_gate.png", "camera": "pan_right", "particles": "dust", "bg_tint": [0.1, 0.08, 0.12],
-        "text": "Three days and Lira couldn't keep anything down. I had no money for bread. So I slipped onto the tax cart and took one sack of wheat. That's all. I didn't know what else was in the sack." },
-      { "chapter": "PROLOGUE III - HARVEST NIGHT", "speaker": "Elara, Wandering Healer", "portrait": "elara_herbalist", "stage": "village_ruins", "cg": "res://assets/cutscenes/prologue_04_village_ruins.png", "camera": "pan_left", "particles": "spores", "bg_tint": [0.07, 0.07, 0.1],
-        "text": "That night, soldiers in beaked masks shouted 'quarantine' and threw torches. The granary burned. Those too weak to run did not die. They were wrapped in roots and carried away." },
-      { "chapter": "PROLOGUE IV - THE HAND I ALMOST CAUGHT", "speaker": "Kael (Peasant)", "portrait": "kael_tier1", "stage": "village_ruins", "cg": "res://assets/cutscenes/prologue_04_village_ruins.png", "camera": "zoom_in", "particles": "spores", "shake": true, "flash": [0.05, 0.2, 0.08, 0.6], "pause_before": 1.5, "bg_tint": [0.02, 0.05, 0.03],
-        "text": "I brought the wheat, Lira. I brought it. Your hand... I almost had it. Lira?" },
-      { "chapter": "PROLOGUE V - SOMETHING HUNGRY", "speaker": "Lord Malgoth, the Root-Gorged", "portrait": "lord_malgoth", "stage": "malgoth_corrupted", "cg": "res://assets/cutscenes/prologue_03_malgoth_corrupted.png", "camera": "zoom_out", "particles": "spores", "shake": true, "flash": [0.3, 0.95, 0.42, 0.45], "bg_tint": [0.12, 0.05, 0.08],
-        "text": "Hhh... delicious. Warm. Send more. I'm still... hungry." },
-      { "chapter": "PROLOGUE VI - RUN", "speaker": "Sir Aldric, Exiled Knight", "portrait": "sir_aldric", "stage": "kael_departure", "cg": "res://assets/cutscenes/prologue_06_outer_gate.png", "camera": "zoom_in", "particles": "embers", "bg_tint": [0.08, 0.07, 0.14],
-        "text": "Boy! The pendant in your hand is the Queen's Pendant. That's what they want, not your wheat. The roots took your sister. Don't give them yourself too. RUN EAST! ...And later I'll tell you what I can." },
-      { "chapter": "PROLOGUE VII - THE OATH", "speaker": "Kael (Peasant)", "portrait": "kael_tier1", "stage": "kael_departure", "cg": "res://assets/cutscenes/prologue_05_kael_oath.png", "camera": "tilt_up", "particles": "dust", "bg_tint": [0.11, 0.06, 0.12],
-        "text": "I'll bring you home, Lira. Warm bread with raisins. I promise. And whoever touched you will pay." }
+      {
+        "chapter": "PROLOGUE I - WARM BREAD",
+        "speaker": "Lira",
+        "portrait": "",
+        "stage": "home_fever",
+        "cg": "res://assets/cutscenes/prologue_05_kael_oath.png",
+        "camera": "zoom_in",
+        "particles": "dust",
+        "bg_tint": [
+          0.2,
+          0.14,
+          0.09
+        ],
+        "text": "My throat burns like dry chaff, Kael... When the fever breaks, bake us warm bread—the sweet kind, thick with raisins. Swear it on the hearth."
+      },
+      {
+        "chapter": "PROLOGUE II - A SACK OF WHEAT",
+        "speaker": "Kael (Peasant)",
+        "portrait": "kael_tier1",
+        "stage": "kael_departure",
+        "cg": "res://assets/cutscenes/prologue_06_outer_gate.png",
+        "camera": "pan_right",
+        "particles": "dust",
+        "bg_tint": [
+          0.1,
+          0.08,
+          0.12
+        ],
+        "text": "Three nights Lira swallowed only ash and water. I crept onto the tax-cart for one sack of stolen wheat—never knowing what royal grief lay knotted beneath the grain."
+      },
+      {
+        "chapter": "PROLOGUE III - HARVEST NIGHT",
+        "speaker": "Elara, Wandering Healer",
+        "portrait": "elara_herbalist",
+        "stage": "village_ruins",
+        "cg": "res://assets/cutscenes/prologue_04_village_ruins.png",
+        "camera": "pan_left",
+        "particles": "spores",
+        "bg_tint": [
+          0.07,
+          0.07,
+          0.1
+        ],
+        "text": "By midnight, beaked inquisitors cried 'Pestilence!' and baptized the granaries in flame. Those too frail to flee were spared the sword—bound in living bark instead."
+      },
+      {
+        "chapter": "PROLOGUE IV - THE HAND I ALMOST CAUGHT",
+        "speaker": "Kael (Peasant)",
+        "portrait": "kael_tier1",
+        "stage": "village_ruins",
+        "cg": "res://assets/cutscenes/prologue_04_village_ruins.png",
+        "camera": "zoom_in",
+        "particles": "spores",
+        "shake": true,
+        "flash": [
+          0.05,
+          0.2,
+          0.08,
+          0.6
+        ],
+        "pause_before": 1.5,
+        "bg_tint": [
+          0.02,
+          0.05,
+          0.03
+        ],
+        "text": "I brought the wheat, Lira! Look, my hands are full! Your fingers—why are they turning to timber? Hold on—LIRA!"
+      },
+      {
+        "chapter": "PROLOGUE V - THE ORCHARD OF HUNGER",
+        "speaker": "Lord Malgoth, the Root-Gorged",
+        "portrait": "lord_malgoth",
+        "stage": "malgoth_corrupted",
+        "cg": "res://assets/cutscenes/prologue_03_malgoth_corrupted.png",
+        "camera": "zoom_out",
+        "particles": "spores",
+        "shake": true,
+        "flash": [
+          0.3,
+          0.95,
+          0.42,
+          0.45
+        ],
+        "bg_tint": [
+          0.12,
+          0.05,
+          0.08
+        ],
+        "text": "Famine is merely an untidy ledger. Let the lean fields feed the crown, and the crown shall never wither. Send me more... the winter is still long."
+      },
+      {
+        "chapter": "PROLOGUE VI - RUN",
+        "speaker": "Sir Aldric, Exiled Knight",
+        "portrait": "sir_aldric",
+        "stage": "kael_departure",
+        "cg": "res://assets/cutscenes/prologue_06_outer_gate.png",
+        "camera": "zoom_in",
+        "particles": "embers",
+        "bg_tint": [
+          0.08,
+          0.07,
+          0.14
+        ],
+        "text": "Boy! What burns against your ribs is the Queen's own heart-seed—that is what the roots hunt, not your grain. Run east before the earth remembers your name!"
+      },
+      {
+        "chapter": "PROLOGUE VII - THE OATH",
+        "speaker": "Kael (Peasant)",
+        "portrait": "kael_tier1",
+        "stage": "kael_departure",
+        "cg": "res://assets/cutscenes/prologue_05_kael_oath.png",
+        "camera": "tilt_up",
+        "particles": "dust",
+        "bg_tint": [
+          0.11,
+          0.06,
+          0.12
+        ],
+        "text": "I owe you warm bread and a sunlit table, Lira. Let their iron gates bleed for every crumb they stole—I will tear you from the dark."
+      }
     ],
     "ending_shared": [
-      { "chapter": "END I - THE TYRANT'S BELLY FALLS", "speaker": "Lord Malgoth, the Root-Gorged", "portrait": "lord_malgoth", "stage": "boss_defeated", "cg": "res://assets/cutscenes/ending_01_boss_defeated.png", "camera": "zoom_out", "particles": "embers", "shake": true, "flash": [1.0, 0.85, 0.55, 0.55], "bg_tint": [0.14, 0.07, 0.09],
-        "text": "I'm full... why am I still hungry? My roots... don't let go of me. My belly... is empty..." },
-      { "chapter": "END II - THE TREE SPEAKS", "speaker": "Spirit of Queen Valdoria", "portrait": "queen_spirit", "stage": "queen_blessing", "cg": "res://assets/cutscenes/ending_02_queen_blessing.png", "camera": "tilt_up", "particles": "holy", "flash": [0.85, 0.95, 1.0, 0.5], "bg_tint": [0.12, 0.16, 0.24],
-        "text": "Thank you, Kael. Malgoth has fallen, but these roots still grow from my body. The pendant is my heart, and it is in your hand. You decide my fate, and the fate of everyone asleep in here. Whatever you chose along the way, I will not judge it." }
+      {
+        "chapter": "END I - THE TYRANT'S BELLY FALLS",
+        "speaker": "Lord Malgoth, the Root-Gorged",
+        "portrait": "lord_malgoth",
+        "stage": "boss_defeated",
+        "cg": "res://assets/cutscenes/ending_01_boss_defeated.png",
+        "camera": "zoom_out",
+        "particles": "embers",
+        "shake": true,
+        "flash": [
+          1.0,
+          0.85,
+          0.55,
+          0.55
+        ],
+        "bg_tint": [
+          0.14,
+          0.07,
+          0.09
+        ],
+        "text": "A treasury of marrow... an orchard of graves... yet the hollow inside me only widens. Why does a king still starve upon a throne of bread?"
+      },
+      {
+        "chapter": "END II - THE TREE SPEAKS",
+        "speaker": "Spirit of Queen Valdoria",
+        "portrait": "queen_spirit",
+        "stage": "queen_blessing",
+        "cg": "res://assets/cutscenes/ending_02_queen_blessing.png",
+        "camera": "tilt_up",
+        "particles": "holy",
+        "flash": [
+          0.85,
+          0.95,
+          1.0,
+          0.5
+        ],
+        "bg_tint": [
+          0.12,
+          0.16,
+          0.24
+        ],
+        "text": "It is finished, Kael—yet these roots still drink from my ribs. My heart lies in your palm. Choose what mercy or ash remains for those still dreaming in the dark."
+      }
     ],
     "ending_plant": [
-      { "chapter": "PLANT I - THE SEED RETURNS", "speaker": "Kael (Gothic Paladin)", "portrait": "kael_tier3", "stage": "dawn_victory", "cg": "res://assets/cutscenes/ending_03_dawn_victory.png", "camera": "pan_right", "particles": "dawn", "bg_tint": [0.24, 0.17, 0.14],
-        "text": "Go home, Your Majesty. Grow as a tree, not a prison." },
-      { "chapter": "PLANT II - THE CRACKING COCOON", "speaker": "Lira", "portrait": "", "stage": "dawn_victory", "cg": "res://assets/cutscenes/ending_03_dawn_victory.png", "camera": "zoom_in", "particles": "dawn", "bg_tint": [0.3, 0.22, 0.16],
-        "text": "Brother... your hands are so cold. Can we go home now?" },
-      { "chapter": "PLANT III - AN OATH FULFILLED", "speaker": "Sir Aldric, Exiled Knight", "portrait": "sir_aldric", "stage": "allies_dawn", "cg": "res://assets/cutscenes/ending_04_allies_dawn.png", "camera": "pan_left", "particles": "dawn", "bg_tint": [0.28, 0.2, 0.14],
-        "text": "I'll nail Bramwell's oath plaque above the new gate. His vow is finished. That gate never needs closing again." },
-      { "chapter": "PLANT IV - THE FORGE", "speaker": "Bram, Old Blacksmith", "portrait": "bram_blacksmith", "stage": "allies_dawn", "cg": "res://assets/cutscenes/ending_04_allies_dawn.png", "camera": "zoom_in", "particles": "dawn", "bg_tint": [0.3, 0.22, 0.14],
-        "text": "Forge is hot. I have flour. Raisins, find yourself." },
-      { "chapter": "EPILOGUE - WARM BREAD", "speaker": "Elara, Wandering Healer", "portrait": "elara_herbalist", "stage": "allies_dawn", "cg": "res://assets/cutscenes/ending_05_epilogue_castle_fall.png", "camera": "zoom_out", "particles": "dawn", "bg_tint": [0.34, 0.24, 0.16],
-        "text": "In the scorched village, the first shoot of wheat appeared. Lira ate the warm bread slowly and saved half for her brother. [THE END - PLANT ENDING]" }
+      {
+        "chapter": "PLANT I - THE SEED RETURNS",
+        "speaker": "Kael (Gothic Paladin)",
+        "portrait": "kael_tier3",
+        "stage": "dawn_victory",
+        "cg": "res://assets/cutscenes/ending_03_dawn_victory.png",
+        "camera": "pan_right",
+        "particles": "dawn",
+        "bg_tint": [
+          0.24,
+          0.17,
+          0.14
+        ],
+        "text": "Return to the loam, Your Majesty—not as a vault for tyrants, nor a gallows for the poor, but as shelter over quiet graves."
+      },
+      {
+        "chapter": "PLANT II - THE CRACKING COCOON",
+        "speaker": "Lira",
+        "portrait": "",
+        "stage": "dawn_victory",
+        "cg": "res://assets/cutscenes/ending_03_dawn_victory.png",
+        "camera": "zoom_in",
+        "particles": "dawn",
+        "bg_tint": [
+          0.3,
+          0.22,
+          0.16
+        ],
+        "text": "Brother... your palms smell of iron and wet earth. Did winter finally let us go? Can we walk home?"
+      },
+      {
+        "chapter": "PLANT III - AN OATH FULFILLED",
+        "speaker": "Sir Aldric, Exiled Knight",
+        "portrait": "sir_aldric",
+        "stage": "allies_dawn",
+        "cg": "res://assets/cutscenes/ending_04_allies_dawn.png",
+        "camera": "pan_left",
+        "particles": "dawn",
+        "bg_tint": [
+          0.28,
+          0.2,
+          0.14
+        ],
+        "text": "I nailed Bramwell's broken oath-plate above the gate. His watch is ended; the iron need never bar another starving soul."
+      },
+      {
+        "chapter": "PLANT IV - THE FORGE",
+        "speaker": "Bram, Old Blacksmith",
+        "portrait": "bram_blacksmith",
+        "stage": "allies_dawn",
+        "cg": "res://assets/cutscenes/ending_04_allies_dawn.png",
+        "camera": "zoom_in",
+        "particles": "dawn",
+        "bg_tint": [
+          0.3,
+          0.22,
+          0.14
+        ],
+        "text": "The bellows are lit, boy, and there is fresh flour on the bench. Go hunt your own raisins."
+      },
+      {
+        "chapter": "EPILOGUE - WARM BREAD",
+        "speaker": "Elara, Wandering Healer",
+        "portrait": "elara_herbalist",
+        "stage": "allies_dawn",
+        "cg": "res://assets/cutscenes/ending_05_epilogue_castle_fall.png",
+        "camera": "zoom_out",
+        "particles": "dawn",
+        "bg_tint": [
+          0.34,
+          0.24,
+          0.16
+        ],
+        "text": "Through black ash, the first green blades broke like quiet forgiveness. Lira ate her warm bread slowly—and laid the sweeter half in Kael's scarred hand. [END - PLANT]"
+      }
     ],
     "ending_plant_locked": [
-      { "chapter": "THE SEED REFUSES", "speaker": "Spirit of Queen Valdoria", "portrait": "queen_spirit", "stage": "queen_blessing", "cg": "res://assets/cutscenes/ending_02_queen_blessing.png", "camera": "zoom_in", "particles": "holy", "bg_tint": [0.1, 0.12, 0.18],
-        "text": "I cannot accept it, Kael. Your hands have drunk too much of my people's grief. The seed will only grow in hands that have not gone that far. Forgive me. Two roads remain." }
+      {
+        "chapter": "THE SEED REFUSES",
+        "speaker": "Spirit of Queen Valdoria",
+        "portrait": "queen_spirit",
+        "stage": "queen_blessing",
+        "cg": "res://assets/cutscenes/ending_02_queen_blessing.png",
+        "camera": "zoom_in",
+        "particles": "holy",
+        "bg_tint": [
+          0.1,
+          0.12,
+          0.18
+        ],
+        "text": "My roots recoil from your touch, Kael. Too much of my people's marrow stains your tongue. A seed cannot bloom in soil fed by the same hunger. Choose another road."
+      }
     ],
     "ending_burn": [
-      { "chapter": "BURN I - THE FIRE THAT CUTS", "speaker": "Kael (Gothic Paladin)", "portrait": "kael_tier3", "stage": "boss_defeated", "cg": "res://assets/cutscenes/ending_01_boss_defeated.png", "camera": "zoom_in", "particles": "embers", "shake": true, "flash": [1.0, 0.55, 0.25, 0.6], "bg_tint": [0.22, 0.08, 0.05],
-        "text": "Forgive me, Your Majesty. I cannot promise no other hand will ever plant you again. So let it all end." },
-      { "chapter": "BURN II - ASH", "speaker": "Sir Aldric, Exiled Knight", "portrait": "sir_aldric", "stage": "allies_dawn", "cg": "res://assets/cutscenes/ending_04_allies_dawn.png", "camera": "pan_left", "particles": "embers", "bg_tint": [0.2, 0.12, 0.1],
-        "text": "The cocoon split open in the fire. Your sister lives, boy. But nothing will grow in this soil for years." },
-      { "chapter": "BURN III - RED SKY", "speaker": "Lira", "portrait": "", "stage": "allies_dawn", "cg": "res://assets/cutscenes/ending_04_allies_dawn.png", "camera": "zoom_in", "particles": "embers", "bg_tint": [0.24, 0.12, 0.08],
-        "text": "Brother, why is the sky red? Where are we going?" },
-      { "chapter": "EPILOGUE - STALE BREAD", "speaker": "Elara, Wandering Healer", "portrait": "elara_herbalist", "stage": "allies_dawn", "cg": "res://assets/cutscenes/ending_05_epilogue_castle_fall.png", "camera": "zoom_out", "particles": "embers", "bg_tint": [0.26, 0.16, 0.12],
-        "text": "That first winter, on the refugee road, Kael broke a piece of stale bread in two. He gave the larger half to Lira. [THE END - BURN ENDING]" }
+      {
+        "chapter": "BURN I - THE FIRE THAT CUTS",
+        "speaker": "Kael (Gothic Paladin)",
+        "portrait": "kael_tier3",
+        "stage": "boss_defeated",
+        "cg": "res://assets/cutscenes/ending_01_boss_defeated.png",
+        "camera": "zoom_in",
+        "particles": "embers",
+        "shake": true,
+        "flash": [
+          1.0,
+          0.55,
+          0.25,
+          0.6
+        ],
+        "bg_tint": [
+          0.22,
+          0.08,
+          0.05
+        ],
+        "text": "Forgive me, Your Majesty. No crown—living or rooted—deserves another harvest of our bones. Let the orchard burn down to honest dust."
+      },
+      {
+        "chapter": "BURN II - ASH",
+        "speaker": "Sir Aldric, Exiled Knight",
+        "portrait": "sir_aldric",
+        "stage": "allies_dawn",
+        "cg": "res://assets/cutscenes/ending_04_allies_dawn.png",
+        "camera": "pan_left",
+        "particles": "embers",
+        "bg_tint": [
+          0.2,
+          0.12,
+          0.1
+        ],
+        "text": "The cocoon split in the embers; your sister breathes. Yet look at the valley—for seven winters, not even weeds will remember our names."
+      },
+      {
+        "chapter": "BURN III - RED SKY",
+        "speaker": "Lira",
+        "portrait": "",
+        "stage": "allies_dawn",
+        "cg": "res://assets/cutscenes/ending_04_allies_dawn.png",
+        "camera": "zoom_in",
+        "particles": "embers",
+        "bg_tint": [
+          0.24,
+          0.12,
+          0.08
+        ],
+        "text": "Kael... why is the dawn the color of rust? And why does the wind carry no smell of fields?"
+      },
+      {
+        "chapter": "EPILOGUE - STALE BREAD",
+        "speaker": "Elara, Wandering Healer",
+        "portrait": "elara_herbalist",
+        "stage": "allies_dawn",
+        "cg": "res://assets/cutscenes/ending_05_epilogue_castle_fall.png",
+        "camera": "zoom_out",
+        "particles": "embers",
+        "bg_tint": [
+          0.26,
+          0.16,
+          0.12
+        ],
+        "text": "On the long road of exiles, Kael snapped a crust of stale bread in two—giving Lira the larger piece, and chewing only silence himself. [END - BURN]"
+      }
     ],
     "ending_feed": [
-      { "chapter": "FEED I - THE EMPTY THRONE", "speaker": "Kael (Gothic Paladin)", "portrait": "kael_tier3", "stage": "dawn_victory", "cg": "res://assets/cutscenes/ending_03_dawn_victory.png", "camera": "tilt_up", "particles": "spores", "bg_tint": [0.1, 0.18, 0.12],
-        "text": "These roots need something to eat. If it isn't the people, let it be me. I've already drunk too much of them. Let Lira go, Your Majesty." },
-      { "chapter": "FEED II - BROTHER", "speaker": "Lira", "portrait": "", "stage": "dawn_victory", "cg": "res://assets/cutscenes/ending_03_dawn_victory.png", "camera": "zoom_in", "particles": "spores", "shake": true, "bg_tint": [0.12, 0.2, 0.13],
-        "text": "Brother? Don't go in there. Brother! BROTHER!" },
-      { "chapter": "FEED III - HE DID NOT TURN", "speaker": "Bram, Old Blacksmith", "portrait": "bram_blacksmith", "stage": "allies_dawn", "cg": "res://assets/cutscenes/ending_04_allies_dawn.png", "camera": "pan_left", "particles": "spores", "bg_tint": [0.14, 0.2, 0.14],
-        "text": "The little one came out alone, Elara. Looking back again and again. The throne is full of green branches now, and the one inside doesn't look back." },
-      { "chapter": "EPILOGUE - BREAD AT THE ROOT", "speaker": "Elara, Wandering Healer", "portrait": "elara_herbalist", "stage": "allies_dawn", "cg": "res://assets/cutscenes/ending_05_epilogue_castle_fall.png", "camera": "zoom_out", "particles": "spores", "bg_tint": [0.16, 0.22, 0.14],
-        "text": "Harvest returned to Valdoria. Every year I leave a warm loaf of raisin bread at the root of the throne. Every morning, it is gone. [THE END - FEED ENDING]" }
+      {
+        "chapter": "FEED I - THE EMPTY THRONE",
+        "speaker": "Kael (Gothic Paladin)",
+        "portrait": "kael_tier3",
+        "stage": "dawn_victory",
+        "cg": "res://assets/cutscenes/ending_03_dawn_victory.png",
+        "camera": "tilt_up",
+        "particles": "spores",
+        "bg_tint": [
+          0.1,
+          0.18,
+          0.12
+        ],
+        "text": "The roots demand a steward, and my hands already reek of their sap. Take me instead of the valley, Your Majesty—and let Lira walk into the sun."
+      },
+      {
+        "chapter": "FEED II - BROTHER",
+        "speaker": "Lira",
+        "portrait": "",
+        "stage": "dawn_victory",
+        "cg": "res://assets/cutscenes/ending_03_dawn_victory.png",
+        "camera": "zoom_in",
+        "particles": "spores",
+        "shake": true,
+        "bg_tint": [
+          0.12,
+          0.2,
+          0.13
+        ],
+        "text": "Kael? No—the bark is climbing your sleeves! Don't sit upon that throne! BROTHER!"
+      },
+      {
+        "chapter": "FEED III - HE DID NOT TURN",
+        "speaker": "Bram, Old Blacksmith",
+        "portrait": "bram_blacksmith",
+        "stage": "allies_dawn",
+        "cg": "res://assets/cutscenes/ending_04_allies_dawn.png",
+        "camera": "pan_left",
+        "particles": "spores",
+        "bg_tint": [
+          0.14,
+          0.2,
+          0.14
+        ],
+        "text": "The girl stumbled out alone, Elara, glancing back at every step. Green boughs now crown the dais—and the figure inside has forgotten how to turn his head."
+      },
+      {
+        "chapter": "EPILOGUE - BREAD AT THE ROOT",
+        "speaker": "Elara, Wandering Healer",
+        "portrait": "elara_herbalist",
+        "stage": "allies_dawn",
+        "cg": "res://assets/cutscenes/ending_05_epilogue_castle_fall.png",
+        "camera": "zoom_out",
+        "particles": "spores",
+        "bg_tint": [
+          0.16,
+          0.22,
+          0.14
+        ],
+        "text": "Harvest returned to Valdoria, lush and uneasy. Each dawn I leave warm raisin bread at the throne's root—and each dusk, only crumbs remain. [END - FEED]"
+      }
     ],
     "memory_after_warden": [
-      { "chapter": "PENDANT MEMORY I - THE POISONED CUP", "speaker": "Spirit of Queen Valdoria", "portrait": "queen_spirit", "stage": "throne_betrayal", "cg": "res://assets/cutscenes/prologue_01_throne_betrayal.png", "camera": "zoom_in", "particles": "dust", "bg_tint": [0.09, 0.06, 0.14],
-        "text": "Once, no one in Valdoria starved. Then my most trusted treasurer poured poison into my cup. That much I remember clearly. The rest... I'm not ready to show you." }
+      {
+        "chapter": "PENDANT MEMORY I - THE POISONED CUP",
+        "speaker": "Spirit of Queen Valdoria",
+        "portrait": "queen_spirit",
+        "stage": "throne_betrayal",
+        "cg": "res://assets/cutscenes/prologue_01_throne_betrayal.png",
+        "camera": "zoom_in",
+        "particles": "dust",
+        "bg_tint": [
+          0.09,
+          0.06,
+          0.14
+        ],
+        "text": "Once no hearth in Valdoria grew cold. Then my own treasurer poured hemlock beneath my crown—yet death was a mercy he refused to grant."
+      }
     ],
     "memory_after_vespera": [
-      { "chapter": "PENDANT MEMORY II - PROCEDURE", "speaker": "Archinquisitor Morvane", "portrait": "inquisitor_morvane", "stage": "ritual_roots", "cg": "res://assets/cutscenes/prologue_02_ritual_roots.png", "camera": "pan_right", "particles": "spores", "bg_tint": [0.06, 0.11, 0.08],
-        "text": "The procedure is simple, Lord Malgoth. We name hunger 'plague'. Plague justifies quarantine, quarantine justifies fire. What vanishes need not be counted. Only recorded." }
+      {
+        "chapter": "PENDANT MEMORY II - PROCEDURE",
+        "speaker": "Archinquisitor Morvane",
+        "portrait": "inquisitor_morvane",
+        "stage": "ritual_roots",
+        "cg": "res://assets/cutscenes/prologue_02_ritual_roots.png",
+        "camera": "pan_right",
+        "particles": "spores",
+        "bg_tint": [
+          0.06,
+          0.11,
+          0.08
+        ],
+        "text": "How tidy is ink, Lord Malgoth: we rename starvation 'blight', blight demands quarantine, and quarantine leaves only silence—never corpses to count."
+      }
     ],
     "memory_after_morvane": [
-      { "chapter": "PENDANT MEMORY III - PLANT HER", "speaker": "Lord Malgoth, the Root-Gorged", "portrait": "lord_malgoth", "stage": "malgoth_corrupted", "cg": "res://assets/cutscenes/prologue_03_malgoth_corrupted.png", "camera": "zoom_out", "particles": "spores", "shake": true, "flash": [0.3, 0.95, 0.42, 0.45], "bg_tint": [0.12, 0.05, 0.08],
-        "text": "Plant her. Beneath my throne. Let her feed me... forever." }
+      {
+        "chapter": "PENDANT MEMORY III - PLANT HER",
+        "speaker": "Lord Malgoth, the Root-Gorged",
+        "portrait": "lord_malgoth",
+        "stage": "malgoth_corrupted",
+        "cg": "res://assets/cutscenes/prologue_03_malgoth_corrupted.png",
+        "camera": "zoom_out",
+        "particles": "spores",
+        "shake": true,
+        "flash": [
+          0.3,
+          0.95,
+          0.42,
+          0.45
+        ],
+        "bg_tint": [
+          0.12,
+          0.05,
+          0.08
+        ],
+        "text": "Bury her beneath the dais, crown her in thorns, and call it statecraft. Let a queen's own roots bear fruit for my table... forever."
+      }
     ],
     "ending_panen": [
-      { "chapter": "HARVEST I - EVERY NAME", "speaker": "Spirit of Queen Valdoria", "portrait": "queen_spirit", "stage": "queen_blessing", "cg": "res://assets/cutscenes/ending_02_queen_blessing.png", "camera": "tilt_up", "particles": "holy", "flash": [0.85, 0.95, 1.0, 0.5], "bg_tint": [0.14, 0.18, 0.26],
-        "text": "Dorin. Senna. Tarun. Hesti. Galen. Ruma. Pip. Hobb. Nara. Salma. Bima. Orin. Margit. Teo. You kept every name, Kael, and Elara wrote them down. With names, I can call them home." },
-      { "chapter": "HARVEST II - COME HOME", "speaker": "Kael (Gothic Paladin)", "portrait": "kael_tier3", "stage": "dawn_victory", "cg": "res://assets/cutscenes/ending_03_dawn_victory.png", "camera": "zoom_out", "particles": "dawn", "flash": [1.0, 0.95, 0.75, 0.5], "bg_tint": [0.26, 0.2, 0.15],
-        "text": "Wake up. All of you. It's your turn to go home." },
-      { "chapter": "HARVEST III - A BLANKET", "speaker": "Senna", "portrait": "", "stage": "allies_dawn", "cg": "res://assets/cutscenes/ending_04_allies_dawn.png", "camera": "pan_right", "particles": "dawn", "bg_tint": [0.3, 0.22, 0.16],
-        "text": "Kael? You woke us? Lira, dear, come here. I have a blanket. You're both so thin." },
-      { "chapter": "HARVEST IV - THE GATE OPENS", "speaker": "Sir Aldric, Exiled Knight", "portrait": "sir_aldric", "stage": "allies_dawn", "cg": "res://assets/cutscenes/ending_04_allies_dawn.png", "camera": "pan_left", "particles": "dawn", "bg_tint": [0.28, 0.2, 0.14],
-        "text": "Bramwell stands at the open gate. His wood has become a man again. He saluted me. His oath is done." },
-      { "chapter": "HARVEST V - DOUGH", "speaker": "Bram, Old Blacksmith", "portrait": "bram_blacksmith", "stage": "allies_dawn", "cg": "res://assets/cutscenes/ending_04_allies_dawn.png", "camera": "zoom_in", "particles": "dawn", "bg_tint": [0.32, 0.24, 0.15],
-        "text": "I lit the forge. Dorin, come here. You make the dough." },
-      { "chapter": "EPILOGUE - THE LONG TABLE", "speaker": "Elara, Wandering Healer", "portrait": "elara_herbalist", "stage": "allies_dawn", "cg": "res://assets/cutscenes/ending_05_epilogue_castle_fall.png", "camera": "zoom_out", "particles": "dawn", "bg_tint": [0.36, 0.26, 0.17],
-        "text": "That morning the whole village ate the same warm bread. Dorin kneaded it, Lira took the most raisins, and Kael sat at the end of the table, finally allowed to eat without feeling indebted. [THE END - HARVEST ENDING]" }
+      {
+        "chapter": "HARVEST I - EVERY NAME",
+        "speaker": "Spirit of Queen Valdoria",
+        "portrait": "queen_spirit",
+        "stage": "queen_blessing",
+        "cg": "res://assets/cutscenes/ending_02_queen_blessing.png",
+        "camera": "tilt_up",
+        "particles": "holy",
+        "flash": [
+          0.85,
+          0.95,
+          1.0,
+          0.5
+        ],
+        "bg_tint": [
+          0.14,
+          0.18,
+          0.26
+        ],
+        "text": "Dorin. Senna. Tarun. Hesti. Galen. Ruma. Pip. Hobb. Nara. Salma. Bima. Orin. Margit. Teo. You guarded every syllable from oblivion—now let the earth give back its dead."
+      },
+      {
+        "chapter": "HARVEST II - COME HOME",
+        "speaker": "Kael (Gothic Paladin)",
+        "portrait": "kael_tier3",
+        "stage": "dawn_victory",
+        "cg": "res://assets/cutscenes/ending_03_dawn_victory.png",
+        "camera": "zoom_out",
+        "particles": "dawn",
+        "flash": [
+          1.0,
+          0.95,
+          0.75,
+          0.5
+        ],
+        "bg_tint": [
+          0.26,
+          0.2,
+          0.15
+        ],
+        "text": "Wake from the sap, all of you. The ledger is burned, the gate stands open—it is your turn to taste the morning."
+      },
+      {
+        "chapter": "HARVEST III - A BLANKET",
+        "speaker": "Senna",
+        "portrait": "",
+        "stage": "allies_dawn",
+        "cg": "res://assets/cutscenes/ending_04_allies_dawn.png",
+        "camera": "pan_right",
+        "particles": "dawn",
+        "bg_tint": [
+          0.3,
+          0.22,
+          0.16
+        ],
+        "text": "Kael? Was it you who called us out of the dark? Come here, Lira—I brought wool. God above, you are both thin as reeds."
+      },
+      {
+        "chapter": "HARVEST IV - THE GATE OPENS",
+        "speaker": "Sir Aldric, Exiled Knight",
+        "portrait": "sir_aldric",
+        "stage": "allies_dawn",
+        "cg": "res://assets/cutscenes/ending_04_allies_dawn.png",
+        "camera": "pan_left",
+        "particles": "dawn",
+        "bg_tint": [
+          0.28,
+          0.2,
+          0.14
+        ],
+        "text": "At the open threshold stands Bramwell—no longer bark, only an old soldier weeping in the sun. He raised a trembling salute. His watch is done."
+      },
+      {
+        "chapter": "HARVEST V - DOUGH",
+        "speaker": "Bram, Old Blacksmith",
+        "portrait": "bram_blacksmith",
+        "stage": "allies_dawn",
+        "cg": "res://assets/cutscenes/ending_04_allies_dawn.png",
+        "camera": "zoom_in",
+        "particles": "dawn",
+        "bg_tint": [
+          0.32,
+          0.24,
+          0.15
+        ],
+        "text": "The hearth is roaring, Dorin! Stop gawking at the sky and get your hands in the dough!"
+      },
+      {
+        "chapter": "EPILOGUE - THE LONG TABLE",
+        "speaker": "Elara, Wandering Healer",
+        "portrait": "elara_herbalist",
+        "stage": "allies_dawn",
+        "cg": "res://assets/cutscenes/ending_05_epilogue_castle_fall.png",
+        "camera": "zoom_out",
+        "particles": "dawn",
+        "bg_tint": [
+          0.36,
+          0.26,
+          0.17
+        ],
+        "text": "That morning the whole village broke one warm loaf together. Lira claimed the raisins, and Kael sat at last—hungry no more, and owing no ghost a debt. [END - HARVEST]"
+      }
+    ],
+    "ending_plant_doubt": [
+      {
+        "chapter": "THE SEED HESITATES",
+        "speaker": "Spirit of Queen Valdoria",
+        "portrait": "queen_spirit",
+        "stage": "queen_blessing",
+        "cg": "res://assets/cutscenes/ending_02_queen_blessing.png",
+        "camera": "zoom_in",
+        "particles": "holy",
+        "bg_tint": [
+          0.1,
+          0.12,
+          0.18
+        ],
+        "text": "You laid my old edict bare before the kingdom, and saw the ink without the winter behind it. How can a people trust a tree they have learned to fear?"
+      }
     ]
   },
   "flag_epilogues": [
-    { "flag": "warden_spared", "endings": ["plant", "burn", "feed", "panen"],
-      "beat": { "chapter": "A DEBT REPAID", "speaker": "Bramwell", "portrait": "warden_bramble", "cg": "res://assets/cutscenes/ending_04_allies_dawn.png", "camera": "pan_right", "particles": "dawn", "bg_tint": [0.2, 0.2, 0.16],
-        "text": "You spared me when the root had my will. When the last gate fell, I held it open for the refugees. Tell the boy... the oath was kept." } },
-    { "flag": "rescued_neighbor", "endings": ["plant", "burn", "feed", "panen"],
-      "beat": { "chapter": "THE ONE WHO STOPPED", "speaker": "Mina", "portrait": "", "cg": "res://assets/cutscenes/ending_05_epilogue_castle_fall.png", "camera": "zoom_in", "particles": "dawn", "bg_tint": [0.3, 0.22, 0.16],
-        "text": "He stopped for me on the burning night, when he could have run. I bake now. I'll always save a loaf for him." } },
-    { "flag": "potions_purged", "endings": ["plant", "burn", "feed", "panen"],
-      "beat": { "chapter": "EMPTY BOTTLES", "speaker": "Elara, Wandering Healer", "portrait": "elara_herbalist", "cg": "res://assets/cutscenes/ending_05_epilogue_castle_fall.png", "camera": "zoom_out", "particles": "dawn", "bg_tint": [0.26, 0.22, 0.2],
-        "text": "He poured out the last red bottles and walked on, weaker, on leaves and water. Strength you can't be forgiven for is just another hunger." } },
-    { "flag": "aldric_forgiven", "endings": ["plant", "burn", "feed", "panen"],
-      "beat": { "chapter": "THE BURNED PAGE", "speaker": "Sir Aldric, Exiled Knight", "portrait": "sir_aldric", "cg": "res://assets/cutscenes/ending_04_allies_dawn.png", "camera": "pan_left", "particles": "dawn", "bg_tint": [0.28, 0.2, 0.14],
-        "text": "You burned the page and never told anyone. I carry that weight better than any sentence. I will guard your sister's door until I die." } },
-    { "flag": "aldric_exposed", "endings": ["plant", "burn", "feed", "panen"],
-      "beat": { "chapter": "THE EMPTY CAMP", "speaker": "Elara, Wandering Healer", "portrait": "elara_herbalist", "cg": "res://assets/cutscenes/ending_05_epilogue_castle_fall.png", "camera": "zoom_out", "particles": "dawn", "bg_tint": [0.2, 0.18, 0.16],
-        "text": "Aldric left the camp the night Kael showed the ledger. They say he walked back to the old palace and never came out. Truth was served. It was not kind." } }
+    {
+      "flag": "warden_spared",
+      "endings": [
+        "plant",
+        "burn",
+        "feed",
+        "panen"
+      ],
+      "beat": {
+        "chapter": "A DEBT REPAID",
+        "speaker": "Bramwell",
+        "portrait": "warden_bramble",
+        "cg": "res://assets/cutscenes/ending_04_allies_dawn.png",
+        "camera": "pan_right",
+        "particles": "dawn",
+        "bg_tint": [
+          0.2,
+          0.2,
+          0.16
+        ],
+        "text": "You spared me when the root had my will. When the last gate fell, I held it open for the refugees. Tell the boy... the oath was kept."
+      }
+    },
+    {
+      "flag": "rescued_neighbor",
+      "endings": [
+        "plant",
+        "burn",
+        "feed",
+        "panen"
+      ],
+      "beat": {
+        "chapter": "THE ONE WHO STOPPED",
+        "speaker": "Mina",
+        "portrait": "",
+        "cg": "res://assets/cutscenes/ending_05_epilogue_castle_fall.png",
+        "camera": "zoom_in",
+        "particles": "dawn",
+        "bg_tint": [
+          0.3,
+          0.22,
+          0.16
+        ],
+        "text": "He stopped for me on the burning night, when he could have run. I bake now. I'll always save a loaf for him."
+      }
+    },
+    {
+      "flag": "potions_purged",
+      "endings": [
+        "plant",
+        "burn",
+        "feed",
+        "panen"
+      ],
+      "beat": {
+        "chapter": "EMPTY BOTTLES",
+        "speaker": "Elara, Wandering Healer",
+        "portrait": "elara_herbalist",
+        "cg": "res://assets/cutscenes/ending_05_epilogue_castle_fall.png",
+        "camera": "zoom_out",
+        "particles": "dawn",
+        "bg_tint": [
+          0.26,
+          0.22,
+          0.2
+        ],
+        "text": "He poured out the last red bottles and walked on, weaker, on leaves and water. Strength you can't be forgiven for is just another hunger."
+      }
+    },
+    {
+      "flag": "aldric_forgiven",
+      "endings": [
+        "plant",
+        "burn",
+        "feed",
+        "panen"
+      ],
+      "beat": {
+        "chapter": "THE BURNED PAGE",
+        "speaker": "Sir Aldric, Exiled Knight",
+        "portrait": "sir_aldric",
+        "cg": "res://assets/cutscenes/ending_04_allies_dawn.png",
+        "camera": "pan_left",
+        "particles": "dawn",
+        "bg_tint": [
+          0.28,
+          0.2,
+          0.14
+        ],
+        "text": "You burned the page and never told anyone. I carry that weight better than any sentence. I will guard your sister's door until I die."
+      }
+    },
+    {
+      "flag": "aldric_exposed",
+      "endings": [
+        "plant",
+        "burn",
+        "feed",
+        "panen"
+      ],
+      "beat": {
+        "chapter": "THE EMPTY CAMP",
+        "speaker": "Elara, Wandering Healer",
+        "portrait": "elara_herbalist",
+        "cg": "res://assets/cutscenes/ending_05_epilogue_castle_fall.png",
+        "camera": "zoom_out",
+        "particles": "dawn",
+        "bg_tint": [
+          0.2,
+          0.18,
+          0.16
+        ],
+        "text": "Aldric left the camp the night Kael showed the ledger. They say he walked back to the old palace and never came out. Truth was served. It was not kind."
+      }
+    },
+    {
+      "flag": "bramwell_freed",
+      "endings": [
+        "plant",
+        "burn",
+        "feed",
+        "panen"
+      ],
+      "beat": {
+        "chapter": "THE GATE HELD",
+        "speaker": "Bramwell",
+        "portrait": "warden_bramble",
+        "cg": "res://assets/cutscenes/ending_04_allies_dawn.png",
+        "camera": "pan_right",
+        "particles": "dawn",
+        "bg_tint": [
+          0.22,
+          0.22,
+          0.18
+        ],
+        "text": "I held the gate for the refugees. Every one of them. Then I closed it behind the last. Tell the boy the oath was kept, and that it was mine to keep."
+      }
+    },
+    {
+      "flag": "bramwell_taken",
+      "endings": [
+        "plant",
+        "burn",
+        "feed",
+        "panen"
+      ],
+      "beat": {
+        "chapter": "THE GATE WITHOUT A KEEPER",
+        "speaker": "Sir Aldric, Exiled Knight",
+        "portrait": "sir_aldric",
+        "cg": "res://assets/cutscenes/ending_04_allies_dawn.png",
+        "camera": "pan_left",
+        "particles": "dawn",
+        "bg_tint": [
+          0.2,
+          0.18,
+          0.16
+        ],
+        "text": "Bramwell's plaque hangs above a gate that never closes. The Order took him from the arena the night he was spared. You could have stopped them, boy. You did not. I do not blame you. I only count."
+      }
+    },
+    {
+      "flag": "warden_killed",
+      "endings": [
+        "plant",
+        "burn",
+        "feed",
+        "panen"
+      ],
+      "beat": {
+        "chapter": "THE COIN",
+        "speaker": "Sir Aldric, Exiled Knight",
+        "portrait": "sir_aldric",
+        "cg": "res://assets/cutscenes/ending_04_allies_dawn.png",
+        "camera": "pan_left",
+        "particles": "dawn",
+        "bg_tint": [
+          0.2,
+          0.16,
+          0.14
+        ],
+        "text": "You took his coin and left his oath unspoken. Eighty gold. I think about that more than the Warden's sweep, boy."
+      }
+    },
+    {
+      "flag": "left_neighbor",
+      "endings": [
+        "plant",
+        "burn",
+        "feed",
+        "panen"
+      ],
+      "beat": {
+        "chapter": "THE WELL",
+        "speaker": "Mina",
+        "portrait": "",
+        "cg": "res://assets/cutscenes/ending_05_epilogue_castle_fall.png",
+        "camera": "zoom_in",
+        "particles": "dawn",
+        "bg_tint": [
+          0.22,
+          0.18,
+          0.16
+        ],
+        "text": "I hid in the well until morning. Nobody came. I do not hate him for it. I tell myself that every day, and some days it is almost true."
+      }
+    },
+    {
+      "flag": "potions_kept",
+      "endings": [
+        "plant",
+        "burn",
+        "feed",
+        "panen"
+      ],
+      "beat": {
+        "chapter": "THE FULL SATCHEL",
+        "speaker": "Elara, Wandering Healer",
+        "portrait": "elara_herbalist",
+        "cg": "res://assets/cutscenes/ending_05_epilogue_castle_fall.png",
+        "camera": "zoom_out",
+        "particles": "dawn",
+        "bg_tint": [
+          0.26,
+          0.2,
+          0.18
+        ],
+        "text": "He kept the bottles and lived. I do not call that wrong. I only wrote every name beside it, so the debt is read aloud even if it is never repaid."
+      }
+    },
+    {
+      "flag": "ally_lost",
+      "endings": [
+        "plant",
+        "burn",
+        "feed",
+        "panen"
+      ],
+      "beat": {
+        "chapter": "THE CAGE",
+        "speaker": "Elara, Wandering Healer",
+        "portrait": "elara_herbalist",
+        "cg": "res://assets/cutscenes/ending_05_epilogue_castle_fall.png",
+        "camera": "zoom_out",
+        "particles": "dawn",
+        "bg_tint": [
+          0.2,
+          0.18,
+          0.16
+        ],
+        "text": "The cage went into the vat before the lock gave. I carry the name. Kael carries the weight. Some arithmetic does not come out."
+      }
+    },
+    {
+      "flag": "vex_saved",
+      "endings": [
+        "plant",
+        "burn",
+        "feed",
+        "panen"
+      ],
+      "beat": {
+        "chapter": "A DEBT, REPAID AT COST",
+        "speaker": "Vex, Hooded Peddler",
+        "portrait": "vex_peddler",
+        "cg": "res://assets/cutscenes/ending_05_epilogue_castle_fall.png",
+        "camera": "zoom_in",
+        "particles": "dawn",
+        "bg_tint": [
+          0.3,
+          0.24,
+          0.18
+        ],
+        "text": "I sell bread now. Plain bread, no raisins, at cost. A man who owes a debt he cannot repay learns to charge fair prices."
+      }
+    },
+    {
+      "flag": "vex_left",
+      "endings": [
+        "plant",
+        "burn",
+        "feed",
+        "panen"
+      ],
+      "beat": {
+        "chapter": "THE PEDDLER'S ROAD",
+        "speaker": "Elara, Wandering Healer",
+        "portrait": "elara_herbalist",
+        "cg": "res://assets/cutscenes/ending_05_epilogue_castle_fall.png",
+        "camera": "zoom_out",
+        "particles": "dawn",
+        "bg_tint": [
+          0.2,
+          0.18,
+          0.16
+        ],
+        "text": "They found his hood in the Veins. The roads are quieter without the peddler. I find I miss his lies."
+      }
+    },
+    {
+      "flag": "elara_forgiven",
+      "endings": [
+        "plant",
+        "burn",
+        "feed",
+        "panen"
+      ],
+      "beat": {
+        "chapter": "THE BOOK STAYS OPEN",
+        "speaker": "Elara, Wandering Healer",
+        "portrait": "elara_herbalist",
+        "cg": "res://assets/cutscenes/ending_05_epilogue_castle_fall.png",
+        "camera": "zoom_out",
+        "particles": "dawn",
+        "bg_tint": [
+          0.3,
+          0.24,
+          0.18
+        ],
+        "text": "He let me keep writing. I write every name once more each spring. You cannot repay a debt like that, only keep the ledger honest."
+      }
+    },
+    {
+      "flag": "elara_refused",
+      "endings": [
+        "plant",
+        "burn",
+        "feed",
+        "panen"
+      ],
+      "beat": {
+        "chapter": "THE BOOK, CLOSED",
+        "speaker": "Elara, Wandering Healer",
+        "portrait": "elara_herbalist",
+        "cg": "res://assets/cutscenes/ending_05_epilogue_castle_fall.png",
+        "camera": "zoom_out",
+        "particles": "dawn",
+        "bg_tint": [
+          0.18,
+          0.18,
+          0.18
+        ],
+        "text": "He sent me away. He was right. I still carry the book. I still add the names. Someone must."
+      }
+    },
+    {
+      "flag": "aldric_confronted",
+      "endings": [
+        "plant",
+        "burn",
+        "feed",
+        "panen"
+      ],
+      "beat": {
+        "chapter": "THE ASKED QUESTION",
+        "speaker": "Sir Aldric, Exiled Knight",
+        "portrait": "sir_aldric",
+        "cg": "res://assets/cutscenes/ending_04_allies_dawn.png",
+        "camera": "pan_left",
+        "particles": "dawn",
+        "bg_tint": [
+          0.26,
+          0.2,
+          0.16
+        ],
+        "text": "You asked before you judged. In forty years nobody asked me why. It did not make the page lighter. It made me able to carry it."
+      }
+    }
   ],
   "dialogues": {
     "chaos_escape_start": [
-      { "speaker": "Archinquisitor Morvane", "portrait": "inquisitor_morvane", "text": "Burn it all. Record it as 'plague quarantine, stage three'. One child carries the Queen's Pendant. Find him, and do not touch it directly." },
-      { "speaker": "Kael (Peasant)", "portrait": "kael_tier1", "text": "My house is gone. Lira... wait. I'll come get you. Run right, through their line." }
+      {
+        "speaker": "Archinquisitor Morvane",
+        "portrait": "inquisitor_morvane",
+        "text": "Burn it all. Record it as 'plague quarantine, stage three'. One child carries the Queen's Pendant. Find him, and do not touch it directly."
+      },
+      {
+        "speaker": "Kael (Peasant)",
+        "portrait": "kael_tier1",
+        "text": "My house is gone. Lira... wait. I'll come get you. Run right, through their line."
+      }
     ],
     "choice_rescue": [
-      { "speaker": "Mina", "portrait": "", "text": "Please! My leg is caught in a root! The soldiers are coming!" },
-      { "speaker": "Kael (Peasant)", "portrait": "kael_tier1", "text": "Every second I stop, they get closer. But Lira was stuck like this too.",
+      {
+        "speaker": "Mina",
+        "portrait": "",
+        "text": "Please! My leg is caught in a root! The soldiers are coming!"
+      },
+      {
+        "speaker": "Kael (Peasant)",
+        "portrait": "kael_tier1",
+        "text": "Every second I stop, they get closer. But Lira was stuck like this too.",
         "choices": [
-          { "label": "Stop and free her (-15 HP)", "set": ["rescued_neighbor"], "hp": -15, "response": [
-            { "speaker": "Mina", "portrait": "", "text": "You stopped. Nobody stops. Thank you. Run, I'll hide in the well!" } ] },
-          { "label": "Keep running", "set": ["left_neighbor"], "response": [
-            { "speaker": "Kael (Peasant)", "portrait": "kael_tier1", "text": "I'm sorry. I'm sorry. I can't save everyone. I can only save one." } ] }
-        ] }
+          {
+            "label": "Stop and free her (-15 HP)",
+            "set": [
+              "rescued_neighbor"
+            ],
+            "hp": -15,
+            "response": [
+              {
+                "speaker": "Mina",
+                "portrait": "",
+                "text": "You stopped. Nobody stops. Thank you. Run, I'll hide in the well!"
+              }
+            ]
+          },
+          {
+            "label": "Keep running",
+            "set": [
+              "left_neighbor"
+            ],
+            "response": [
+              {
+                "speaker": "Kael (Peasant)",
+                "portrait": "kael_tier1",
+                "text": "I'm sorry. I'm sorry. I can't save everyone. I can only save one."
+              }
+            ]
+          }
+        ]
+      }
     ],
     "chaos_escape_end": [
-      { "speaker": "Sir Aldric, Exiled Knight", "portrait": "sir_aldric", "text": "Get behind the barricade, boy. Their roots can't pierce the Sanctuary Altar in this camp. You're alive. That means something is unfinished." },
-      { "speaker": "Kael (Peasant)", "portrait": "kael_tier1", "text": "They burned my village and let the roots take Lira! Teach me to fight, old man. I'll kill the Warden, Morvane, and Malgoth, one by one!" },
-      { "speaker": "Sir Aldric, Exiled Knight", "portrait": "sir_aldric", "text": "The eyes of someone with nothing left to lose. See Bram next door about a weapon. I'll teach you what I can. ...Not everything, but what I can." }
+      {
+        "speaker": "Sir Aldric, Exiled Knight",
+        "portrait": "sir_aldric",
+        "text": "Get behind the barricade, boy. Their roots can't pierce the Sanctuary Altar in this camp. You're alive. That means something is unfinished."
+      },
+      {
+        "speaker": "Kael (Peasant)",
+        "portrait": "kael_tier1",
+        "text": "They burned my village and let the roots take Lira! Teach me to fight, old man. I'll kill the Warden, Morvane, and Malgoth, one by one!"
+      },
+      {
+        "speaker": "Sir Aldric, Exiled Knight",
+        "portrait": "sir_aldric",
+        "text": "The eyes of someone with nothing left to lose. See Bram next door about a weapon. I'll teach you what I can. ...Not everything, but what I can."
+      }
     ],
     "pendant_first_glow": [
-      { "speaker": "Kael (Peasant)", "portrait": "kael_tier1", "text": "This pendant... it's warm. Like something is beating inside." },
-      { "speaker": "Spirit of Queen Valdoria", "portrait": "queen_spirit", "text": "...Listen carefully, child... The roots will not harm its bearer... That is why they... hunt you... And be careful whom you trust... " }
+      {
+        "speaker": "Kael (Peasant)",
+        "portrait": "kael_tier1",
+        "text": "The pendant is burning against my chest... Like a second heartbeat waking up inside my hand."
+      },
+      {
+        "speaker": "Spirit of Queen Valdoria",
+        "portrait": "queen_spirit",
+        "text": "...Listen carefully, child. The roots cannot swallow the one who holds my heart-seed. Channel it with [L / C] to unleash SEAR — emerald fire that shatters bark and bone alike."
+      },
+      {
+        "speaker": "Spirit of Queen Valdoria",
+        "portrait": "queen_spirit",
+        "text": "...But hear my warning: power taken from pain always asks a price. Keep your hands clean of the red sap, or the darkness that saves your sister will remake you into Malgoth."
+      }
     ],
     "bram_tier1": [
-      { "speaker": "Bram, Old Blacksmith", "portrait": "bram_blacksmith", "text": "Your hands shake and they're full of ash. Storming the castle with a broken branch? The Warden will mince you." },
-      { "speaker": "Kael (Peasant)", "portrait": "kael_tier1", "text": "They burned my village and took my sister. I don't care if I crawl over corpses. Forge me a weapon!" },
-      { "speaker": "Bram, Old Blacksmith", "portrait": "bram_blacksmith", "text": "...Rage. Best fuel for a forge. But I don't forge on coin alone. Bring three bars of Bridge Iron from the guards on the wall, plus gold. Then I'll make you a Steel Sword and leather armour." }
+      {
+        "speaker": "Bram, Old Blacksmith",
+        "portrait": "bram_blacksmith",
+        "text": "Your hands shake and they're full of ash. Storming the castle with a broken branch? The Warden will mince you."
+      },
+      {
+        "speaker": "Kael (Peasant)",
+        "portrait": "kael_tier1",
+        "text": "They burned my village and took my sister. I don't care if I crawl over corpses. Forge me a weapon!"
+      },
+      {
+        "speaker": "Bram, Old Blacksmith",
+        "portrait": "bram_blacksmith",
+        "text": "...Rage. Best fuel for a forge. But I don't forge on coin alone. Bring three bars of Bridge Iron from the guards on the wall, plus gold. Then I'll make you a Steel Sword and leather armour."
+      }
     ],
     "bram_tier2": [
-      { "speaker": "Bram, Old Blacksmith", "portrait": "bram_blacksmith", "text": "You made it here? I came ahead through the servants' tunnel. Don't ask. Your leather is cracked. Let me see." },
-      { "speaker": "Kael (Adventurer)", "portrait": "kael_tier2", "text": "Old man... the potions I've been drinking. Where do they come from?" },
-      { "speaker": "Bram, Old Blacksmith", "portrait": "bram_blacksmith", "text": "...I haven't touched the red stuff in years. Forge first. Talk after. For the paladin set I need one Secret Relic, from the hidden armory in the tower, and two Wraith Bones. Bosses leave those." }
+      {
+        "speaker": "Bram, Old Blacksmith",
+        "portrait": "bram_blacksmith",
+        "text": "You made it here? I came ahead through the servants' tunnel. Don't ask. Your leather is cracked. Let me see."
+      },
+      {
+        "speaker": "Kael (Adventurer)",
+        "portrait": "kael_tier2",
+        "text": "Old man... the potions I've been drinking. Where do they come from?"
+      },
+      {
+        "speaker": "Bram, Old Blacksmith",
+        "portrait": "bram_blacksmith",
+        "text": "...I haven't touched the red stuff in years. Forge first. Talk after. For the paladin set I need one Secret Relic, from the hidden armory in the tower, and two Wraith Bones. Bosses leave those."
+      }
     ],
     "bram_tier3": [
-      { "speaker": "Bram, Old Blacksmith", "portrait": "bram_blacksmith", "text": "Paladin armour and Holy Sword. It doesn't burn from rage, Kael. It burns from something else. Go. Bring your sister home. I have flour. And if you ever collect every material, I can forge a Pendant Seal." }
+      {
+        "speaker": "Bram, Old Blacksmith",
+        "portrait": "bram_blacksmith",
+        "text": "Paladin armour and Holy Sword. It doesn't burn from rage, Kael. It burns from something else. Go. Bring your sister home. I have flour. And if you ever collect every material, I can forge a Pendant Seal."
+      }
     ],
     "elara_intro": [
-      { "speaker": "Elara, Wandering Healer", "portrait": "elara_herbalist", "text": "Your arm is turning black from thorns. Use my leaf salve. I don't sell red potions. Please don't ask why. Not yet." },
-      { "speaker": "Elara, Wandering Healer", "portrait": "elara_herbalist", "text": "Listen, Kael. People wrapped in roots don't die at once. They're carried up into the castle. I don't know what happens to them. But I've never found a single corpse. I'm keeping a Book of Names. Bring me any notes you find with names, and I'll write them down." }
+      {
+        "speaker": "Elara, Wandering Healer",
+        "portrait": "elara_herbalist",
+        "text": "Your arm is turning black from thorns. Use my leaf salve. I don't sell red potions. Please don't ask why. Not yet."
+      },
+      {
+        "speaker": "Elara, Wandering Healer",
+        "portrait": "elara_herbalist",
+        "text": "Listen, Kael. People wrapped in roots don't die at once. They're carried up into the castle. I don't know what happens to them. But I've never found a single corpse. I'm keeping a Book of Names. Bring me any notes you find with names, and I'll write them down."
+      }
     ],
     "elara_book_1": [
-      { "speaker": "Elara, Wandering Healer", "portrait": "elara_herbalist", "text": "Those names are written now. Small, careful. I think names are what stay when everything else is taken." }
+      {
+        "speaker": "Elara, Wandering Healer",
+        "portrait": "elara_herbalist",
+        "text": "Those names are written now. Small, careful. I think names are what stay when everything else is taken."
+      }
     ],
     "elara_book_2": [
-      { "speaker": "Elara, Wandering Healer", "portrait": "elara_herbalist", "text": "The book is heavier than it should be. Each page has someone's neighbour on it. Keep going. They're listening." }
+      {
+        "speaker": "Elara, Wandering Healer",
+        "portrait": "elara_herbalist",
+        "text": "The book is heavier than it should be. Each page has someone's neighbour on it. Keep going. They're listening."
+      }
     ],
     "elara_book_3": [
-      { "speaker": "Elara, Wandering Healer", "portrait": "elara_herbalist", "text": "Almost every page is filled. I hum while I write now. I don't know why. The hum just comes." }
+      {
+        "speaker": "Elara, Wandering Healer",
+        "portrait": "elara_herbalist",
+        "text": "Almost every page is filled. I hum while I write now. I don't know why. The hum just comes."
+      }
     ],
     "elara_book_4": [
-      { "speaker": "Elara, Wandering Healer", "portrait": "elara_herbalist", "text": "Fourteen names. Every one. I've never written anything so complete. If you reach the Queen, read them to her. Slowly." }
+      {
+        "speaker": "Elara, Wandering Healer",
+        "portrait": "elara_herbalist",
+        "text": "Fourteen names. Every one. I've never written anything so complete. If you reach the Queen, read them to her. Slowly."
+      }
     ],
     "elara_act4": [
-      { "speaker": "Elara, Wandering Healer", "portrait": "elara_herbalist", "text": "You made it to the Sanctum. Sit a moment. I won't give you potions, only leaves and water. Sorry if it feels slower." },
-      { "speaker": "Kael (Gothic Paladin)", "portrait": "kael_tier3", "text": "You knew about the sap from the start." },
-      { "speaker": "Elara, Wandering Healer", "portrait": "elara_herbalist", "text": "I suspected. I did not know. If I'd told you at camp, you'd have refused to eat anything and died before the Bridge. That's not a defence. It's just what happened." },
-      { "speaker": "Elara, Wandering Healer", "portrait": "elara_herbalist", "text": "Whatever you decide ahead, I'll help you live with it. That's the only honest thing I can promise." }
+      {
+        "speaker": "Elara, Wandering Healer",
+        "portrait": "elara_herbalist",
+        "text": "You made it to the Sanctum. Sit a moment. I won't give you potions, only leaves and water. Sorry if it feels slower."
+      },
+      {
+        "speaker": "Kael (Gothic Paladin)",
+        "portrait": "kael_tier3",
+        "text": "You knew about the sap from the start."
+      },
+      {
+        "speaker": "Elara, Wandering Healer",
+        "portrait": "elara_herbalist",
+        "text": "I suspected. I did not know. If I'd told you at camp, you'd have refused to eat anything and died before the Bridge. That's not a defence. It's just what happened."
+      },
+      {
+        "speaker": "Elara, Wandering Healer",
+        "portrait": "elara_herbalist",
+        "text": "Whatever you decide ahead, I'll help you live with it. That's the only honest thing I can promise."
+      }
     ],
     "vex_intro": [
-      { "speaker": "Vex, Hooded Peddler", "portrait": "vex_peddler", "text": "Psst, little fugitive. Nobles hide gold and roast meat behind cracked walls. Just hit them. I can mark where, for a price. And this red potion? Cheap, and it works. Don't ask where it comes from. Heh." }
+      {
+        "speaker": "Vex, Hooded Peddler",
+        "portrait": "vex_peddler",
+        "text": "Psst, little fugitive. Nobles hide gold and roast meat behind cracked walls. Just hit them. I can mark where, for a price. And this red potion? Cheap, and it works. Don't ask where it comes from. Heh."
+      }
     ],
     "vex_act3": [
-      { "speaker": "Vex, Hooded Peddler", "portrait": "vex_peddler", "text": "Don't ask how I got here first. Peddlers always have a way. ...You met Vespera, didn't you." },
-      { "speaker": "Kael (Gothic Paladin)", "portrait": "kael_tier3", "text": "You sold my village back to me." },
-      { "speaker": "Vex, Hooded Peddler", "portrait": "vex_peddler", "text": "I delivered the bottles. The Order paid well. I never asked what was inside. That's a lie. I knew. I won't sell the red anymore. Maps, and honest leaves from Elara. Everything else is just business." }
+      {
+        "speaker": "Vex, Hooded Peddler",
+        "portrait": "vex_peddler",
+        "text": "Don't ask how I got here first. Peddlers always have a way. ...You met Vespera, didn't you."
+      },
+      {
+        "speaker": "Kael (Gothic Paladin)",
+        "portrait": "kael_tier3",
+        "text": "You sold my village back to me."
+      },
+      {
+        "speaker": "Vex, Hooded Peddler",
+        "portrait": "vex_peddler",
+        "text": "I delivered the bottles. The Order paid well. I never asked what was inside. That's a lie. I knew. I won't sell the red anymore. Maps, and honest leaves from Elara. Everything else is just business."
+      }
     ],
     "aldric_intro": [
-      { "speaker": "Sir Aldric, Exiled Knight", "portrait": "sir_aldric", "text": "I was commander of the Queen's guard. Morvane broke my leg because I refused to burn villages. Since then I've waited here." },
-      { "speaker": "Sir Aldric, Exiled Knight", "portrait": "sir_aldric", "text": "Anger isn't enough, Kael. Use Backdash [K / Shift] to dodge root bursts. Strike when they're open. For more than that, you'll pay for lessons. Nothing's free in this castle." }
+      {
+        "speaker": "Sir Aldric, Exiled Knight",
+        "portrait": "sir_aldric",
+        "text": "I was commander of the Queen's guard. Morvane broke my leg because I refused to burn villages. Since then I've waited here."
+      },
+      {
+        "speaker": "Sir Aldric, Exiled Knight",
+        "portrait": "sir_aldric",
+        "text": "Anger isn't enough, Kael. Use Backdash [K / Shift] to dodge root bursts. Strike when they're open. For more than that, you'll pay for lessons. Nothing's free in this castle."
+      }
     ],
     "aldric_act2": [
-      { "speaker": "Sir Aldric, Exiled Knight", "portrait": "sir_aldric", "text": "The Warden fell? He was my lieutenant. Bramwell. He swore to close the gate until death. The roots took that oath too literally." },
-      { "speaker": "Sir Aldric, Exiled Knight", "portrait": "sir_aldric", "text": "That pendant is no jewel. It's the Queen's heart-seed, which she released before Malgoth planted her. With it you're not their prey. You're the only thing they fear. ...How the Queen got the seed out, I'd rather not discuss." }
+      {
+        "speaker": "Sir Aldric, Exiled Knight",
+        "portrait": "sir_aldric",
+        "text": "The Warden fell? He was my lieutenant. Bramwell. He swore to close the gate until death. The roots took that oath too literally."
+      },
+      {
+        "speaker": "Sir Aldric, Exiled Knight",
+        "portrait": "sir_aldric",
+        "text": "That pendant is no jewel. It's the Queen's heart-seed, which she released before Malgoth planted her. With it you're not their prey. You're the only thing they fear. ...How the Queen got the seed out, I'd rather not discuss."
+      }
     ],
     "aldric_hint_warden": [
-      { "speaker": "Sir Aldric, Exiled Knight", "portrait": "sir_aldric", "text": "The Warden slams the floor, then lashes the ground roots. Don't stand still after the slam, backdash through his sweep. He closes gates on you. Break the roots to escape." }
+      {
+        "speaker": "Sir Aldric, Exiled Knight",
+        "portrait": "sir_aldric",
+        "text": "The Warden slams the floor, then lashes the ground roots. Don't stand still after the slam, backdash through his sweep. He closes gates on you. Break the roots to escape."
+      }
     ],
     "aldric_hint_vespera": [
-      { "speaker": "Sir Aldric, Exiled Knight", "portrait": "sir_aldric", "text": "Vespera throws vials in three colours. Watch her vats. Whatever vat you ignore, she drinks from. Hit them in order, then her." }
+      {
+        "speaker": "Sir Aldric, Exiled Knight",
+        "portrait": "sir_aldric",
+        "text": "Vespera throws vials in three colours. Her vats drink for her: whichever vat you ignore, she drains. The recipe is in the crypt. A vial can be blocked and thrown back if you time it right. And if your satchel is full of red, she will find you. She knows the taste."
+      }
     ],
     "aldric_hint_morvane": [
-      { "speaker": "Sir Aldric, Exiled Knight", "portrait": "sir_aldric", "text": "Morvane counts your wounds like debts. Three hits and his guillotine falls. Learn the Riposte. It pays your debt back with interest." }
+      {
+        "speaker": "Sir Aldric, Exiled Knight",
+        "portrait": "sir_aldric",
+        "text": "Morvane counts your wounds like debts. Three hits and his guillotine falls. Learn the Riposte. It pays your debt back with interest."
+      }
     ],
     "aldric_hint_malgoth": [
-      { "speaker": "Sir Aldric, Exiled Knight", "portrait": "sir_aldric", "text": "Malgoth heals by eating roots. Cut the root-nodes near him first. When he rises into his second form, the pendant is your best weapon. Use it well." }
+      {
+        "speaker": "Sir Aldric, Exiled Knight",
+        "portrait": "sir_aldric",
+        "text": "Malgoth heals by eating roots. Cut the root-nodes near him first. When he rises into his second form, the pendant is your best weapon. Use it well."
+      }
     ],
     "aldric_hint_done": [
-      { "speaker": "Sir Aldric, Exiled Knight", "portrait": "sir_aldric", "text": "Nothing left to teach you about bosses. Everything left is a choice." }
+      {
+        "speaker": "Sir Aldric, Exiled Knight",
+        "portrait": "sir_aldric",
+        "text": "Nothing left to teach you about bosses. Everything left is a choice."
+      }
     ],
     "aldric_alone": [
-      { "speaker": "Sir Aldric, Exiled Knight", "portrait": "sir_aldric", "text": "The camp is quiet since Bramwell fell. Silence is worse than the roots. If you want to train again, I'm here." }
+      {
+        "speaker": "Sir Aldric, Exiled Knight",
+        "portrait": "sir_aldric",
+        "text": "The camp is quiet since Bramwell fell. Silence is worse than the roots. If you want to train again, I'm here."
+      }
     ],
     "cocoon_act1": [
-      { "speaker": "Kael (Peasant)", "portrait": "kael_tier1", "text": "The root cocoon is pulsing. A faint hum comes from inside, like someone humming." },
-      { "speaker": "(faint hum)", "portrait": "", "text": "...mm... mm-mm... mm..." },
-      { "speaker": "Kael (Peasant)", "portrait": "kael_tier1", "text": "...It's just the wind." }
+      {
+        "speaker": "Kael (Peasant)",
+        "portrait": "kael_tier1",
+        "text": "The husk breathes like a sleeping lung... Beneath the bark, something hums a cradle-tune."
+      },
+      {
+        "speaker": "(faint hum)",
+        "portrait": "",
+        "text": "...mm... mm-mm... don't let the hearth go cold..."
+      },
+      {
+        "speaker": "Kael (Peasant)",
+        "portrait": "kael_tier1",
+        "text": "...Only wind through hollow reeds. Keep moving."
+      }
     ],
     "cocoon_act2": [
-      { "speaker": "(hum)", "portrait": "", "text": "...mm-mm... mm-mm-mm..." },
-      { "speaker": "Kael (Adventurer)", "portrait": "kael_tier2", "text": "I know that tune. Lira always hummed it when she had a fever. They're still alive. They're still alive." }
+      {
+        "speaker": "(hum)",
+        "portrait": "",
+        "text": "...mm-mm... raisins in the dough..."
+      },
+      {
+        "speaker": "Kael (Adventurer)",
+        "portrait": "kael_tier2",
+        "text": "That cadence—Lira sang it whenever fever shook her ribs. She isn't ash. The tree is keeping her breathing."
+      }
     ],
     "cocoon_act3": [
-      { "speaker": "(weak voice)", "portrait": "", "text": "...warm... bread... raisins..." },
-      { "speaker": "Kael (Gothic Paladin)", "portrait": "kael_tier3", "text": "Lira. I'm here. I'm coming." }
+      {
+        "speaker": "(fading voice)",
+        "portrait": "",
+        "text": "...Kael? The crust is... growing cold..."
+      },
+      {
+        "speaker": "Kael (Gothic Paladin)",
+        "portrait": "kael_tier3",
+        "text": "Hold fast to the song, Lira. I am carving my way through the dark."
+      }
     ],
     "cocoon_act4": [
-      { "speaker": "Lira (inside the cocoon)", "portrait": "", "text": "Brother? ...You took so long. Is the bread cold already?" },
-      { "speaker": "Kael (Gothic Paladin)", "portrait": "kael_tier3", "text": "Not yet, Lira. Not yet. Wait a little longer." }
+      {
+        "speaker": "Lira (inside the cocoon)",
+        "portrait": "",
+        "text": "Brother... your footsteps sound so heavy. Have you eaten yet, or did the castle take your share too?"
+      },
+      {
+        "speaker": "Kael (Gothic Paladin)",
+        "portrait": "kael_tier3",
+        "text": "Wait by the ember a moment longer, little sister. We eat together—or not at all."
+      }
     ],
     "boss_warden_intro": [
-      { "speaker": "Warden Bramble-Husk", "portrait": "warden_bramble", "text": "...Gate... must... close... (crack) ...whoever... passes... becomes... fertiliser..." },
-      { "speaker": "Kael (Peasant)", "portrait": "kael_tier1", "text": "You dragged my neighbours into the roots?! Get away from the gate, monster!" }
+      {
+        "speaker": "Warden Bramble-Husk",
+        "portrait": "warden_bramble",
+        "text": "...Gate... must... close... (crack) ...whoever... passes... becomes... fertiliser..."
+      },
+      {
+        "speaker": "Kael (Peasant)",
+        "portrait": "kael_tier1",
+        "text": "You dragged my neighbours into the roots?! Get away from the gate, monster!"
+      }
     ],
     "boss_warden_outro": [
-      { "speaker": "Warden Bramble-Husk", "portrait": "warden_bramble", "text": "...Aldric... the door... is shut... (crack) ...I did not... choose... to drag them..." },
-      { "speaker": "Kael (Peasant)", "portrait": "kael_tier1", "text": "...He speaks like a man. Why do I feel... worse?" }
+      {
+        "speaker": "Warden Bramble-Husk",
+        "portrait": "warden_bramble",
+        "text": "...Aldric... the door... is shut... (crack) ...I did not... choose... to drag them..."
+      },
+      {
+        "speaker": "Kael (Peasant)",
+        "portrait": "kael_tier1",
+        "text": "...He speaks like a man. Why do I feel... worse?"
+      }
     ],
     "choice_warden": [
-      { "speaker": "Bramwell", "portrait": "warden_bramble", "text": "(The roots loosen. A man's eyes look up from the bark.) ...Kill me... or leave me. The root... will take me again... either way.",
+      {
+        "speaker": "Bramwell",
+        "portrait": "warden_bramble",
+        "text": "(The roots loosen. A man's eyes look up from the bark.) ...Kill me... or leave me. The root will take me again... either way.",
         "choices": [
-          { "label": "Spare him. Walk away. (no reward)", "set": ["warden_spared"], "response": [
-            { "speaker": "Kael (Peasant)", "portrait": "kael_tier1", "text": "Keep your oath, Bramwell. Whatever's left of it." } ] },
-          { "label": "End it. Take his belongings. (+80 gold)", "set": ["warden_killed"], "gold": 80, "response": [
-            { "speaker": "Kael (Peasant)", "portrait": "kael_tier1", "text": "Rest. I'm taking your coin. I need it more than you do." } ] }
-        ] }
+          {
+            "label": "Spare him. Walk away. (the Order will come for him)",
+            "set": [
+              "warden_spared"
+            ],
+            "response": [
+              {
+                "speaker": "Kael (Peasant)",
+                "portrait": "kael_tier1",
+                "text": "Keep your oath, Bramwell. Whatever is left of it."
+              }
+            ]
+          },
+          {
+            "label": "End it. Take his belongings. (+80 gold; Aldric will not teach advanced techniques)",
+            "set": [
+              "warden_killed"
+            ],
+            "gold": 80,
+            "response": [
+              {
+                "speaker": "Kael (Peasant)",
+                "portrait": "kael_tier1",
+                "text": "Rest. I am taking your coin. I need it more than you do."
+              }
+            ]
+          }
+        ]
+      }
     ],
     "pendant_after_warden": [
-      { "speaker": "Spirit of Queen Valdoria", "portrait": "queen_spirit", "text": "The pendant is my heart, Kael. While you hold it, the roots cannot touch you. I... cannot show you more. Not yet. Keep descending." }
+      {
+        "speaker": "Spirit of Queen Valdoria",
+        "portrait": "queen_spirit",
+        "text": "The pendant is my heart, Kael. While you hold it, the roots cannot touch you. I... cannot show you more. Not yet. Keep descending."
+      }
     ],
     "boss_vespera_intro": [
-      { "speaker": "Lady Vespera, Blood Alchemist", "portrait": "lady_vespera", "text": "Oh, a guest. You must be the boy who lost his sister. Hihi. A child's soul makes the sweetest draught, you know. I distilled it to the last drop. Truly." },
-      { "speaker": "Kael (Adventurer)", "portrait": "kael_tier2", "text": "SHUT YOUR ROTTEN MOUTH! You made Lira into a potion?! I'll destroy your laboratory with you in it!" }
+      {
+        "speaker": "Lady Vespera, Blood Alchemist",
+        "portrait": "lady_vespera",
+        "text": "Oh, a guest. You must be the boy who lost his sister. Hihi. A child's soul makes the sweetest draught, you know. I distilled it to the last drop. Truly."
+      },
+      {
+        "speaker": "Kael (Adventurer)",
+        "portrait": "kael_tier2",
+        "text": "SHUT YOUR ROTTEN MOUTH! You made Lira into a potion?! I'll destroy your laboratory with you in it!"
+      }
     ],
     "boss_vespera_outro": [
-      { "speaker": "Lady Vespera, Blood Alchemist", "portrait": "lady_vespera", "text": "Ah... that hurts. Do you know, dear? I lied about your sister. My brother ordered the child kept, not distilled. Bait for you. Yes, Malgoth is my brother. And I wanted him dead long before you arrived." },
-      { "speaker": "Kael (Adventurer)", "portrait": "kael_tier2", "text": "...You wanted him dead. Then why did you serve him?" },
-      { "speaker": "Lady Vespera, Blood Alchemist", "portrait": "lady_vespera", "text": "Because I'm a coward, sweet boy. And as for the bottles you drank all the way here: every red drop was someone from your village. You've drunk your own neighbours. Hihi... how many bottles, I wonder?" },
-      { "speaker": "Kael (Adventurer)", "portrait": "kael_tier2", "text": "...No. NO!" }
+      {
+        "speaker": "Lady Vespera, Blood Alchemist",
+        "portrait": "lady_vespera",
+        "text": "Ah... that hurts. You read my labels, how rude. And how efficient. So you know. Every red drop was somebody."
+      },
+      {
+        "speaker": "Kael (Adventurer)",
+        "portrait": "kael_tier2",
+        "text": "How many?"
+      },
+      {
+        "speaker": "Lady Vespera, Blood Alchemist",
+        "portrait": "lady_vespera",
+        "text": "You drank {potions_drunk} bottles. I kept the count for you, sweet boy. Somebody should."
+      },
+      {
+        "speaker": "Lady Vespera, Blood Alchemist",
+        "portrait": "lady_vespera",
+        "text": "And your sister? I lied. My brother ordered her kept, not distilled. Bait for you. Yes, Malgoth is my brother. I wanted him dead long before you arrived. Hihi... because I am a coward."
+      }
     ],
     "choice_hunger": [
-      { "speaker": "Kael (Adventurer)", "portrait": "kael_tier2", "text": "(His satchel clinks. Red bottles. They still glow faintly warm. His hands shake.)",
+      {
+        "speaker": "Kael (Adventurer)",
+        "portrait": "kael_tier2",
+        "text": "(His satchel clinks. Red bottles. They still glow faintly warm. His hands shake.)",
         "choices": [
-          { "label": "Pour them all out. (lose all potions)", "set": ["potions_purged"], "purge_potions": true, "response": [
-            { "speaker": "Kael (Adventurer)", "portrait": "kael_tier2", "text": "I'm sorry. I'm sorry. I'm so sorry. I'll find another way to stay alive." } ] },
-          { "label": "Keep them. Survival first.", "set": ["potions_kept"], "response": [
-            { "speaker": "Kael (Adventurer)", "portrait": "kael_tier2", "text": "I can't save anyone if I die at the next door. ...Forgive me, Dorin. Forgive me, everyone." } ] }
-        ] }
+          {
+            "label": "Pour them all out. (lose all potions)",
+            "set": [
+              "potions_purged"
+            ],
+            "purge_potions": true,
+            "response": [
+              {
+                "speaker": "Kael (Adventurer)",
+                "portrait": "kael_tier2",
+                "text": "I'm sorry. I'm sorry. I'm so sorry. I'll find another way to stay alive."
+              }
+            ]
+          },
+          {
+            "label": "Keep them. Survival first.",
+            "set": [
+              "potions_kept"
+            ],
+            "response": [
+              {
+                "speaker": "Kael (Adventurer)",
+                "portrait": "kael_tier2",
+                "text": "I can't save anyone if I die at the next door. ...Forgive me, Dorin. Forgive me, everyone."
+              }
+            ]
+          }
+        ]
+      }
     ],
     "pendant_after_vespera": [
-      { "speaker": "Spirit of Queen Valdoria", "portrait": "queen_spirit", "text": "Forgive me. You didn't know. Lira is still alive, in the highest root cocoon, kept by Malgoth as bait. Climb. Don't stop now. And do not drink the red again." }
+      {
+        "speaker": "Spirit of Queen Valdoria",
+        "portrait": "queen_spirit",
+        "text": "Forgive me. You didn't know. Lira is still alive, in the highest root cocoon, kept by Malgoth as bait. Climb. Don't stop now. And do not drink the red again."
+      }
     ],
     "boss_morvane_intro": [
-      { "speaker": "Archinquisitor Morvane", "portrait": "inquisitor_morvane", "text": "Ah. The child I recorded as 'wheat thief, died in quarantine'. A bookkeeping error. Don't worry. I'll strike it out shortly." },
-      { "speaker": "Kael (Gothic Paladin)", "portrait": "kael_tier3", "text": "You named a massacre quarantine. You burned my village and called it procedure." },
-      { "speaker": "Archinquisitor Morvane", "portrait": "inquisitor_morvane", "text": "Procedure hates no one, child. That is its beauty." }
+      {
+        "speaker": "Archinquisitor Morvane",
+        "portrait": "inquisitor_morvane",
+        "text": "Ah. The child I recorded as 'wheat thief, died in quarantine'. A bookkeeping error. Don't worry. I'll strike it out shortly."
+      },
+      {
+        "speaker": "Kael (Gothic Paladin)",
+        "portrait": "kael_tier3",
+        "text": "You named a massacre quarantine. You burned my village and called it procedure."
+      },
+      {
+        "speaker": "Archinquisitor Morvane",
+        "portrait": "inquisitor_morvane",
+        "text": "Procedure hates no one, child. That is its beauty."
+      }
     ],
     "boss_morvane_outro": [
-      { "speaker": "Archinquisitor Morvane", "portrait": "inquisitor_morvane", "text": "...There was no plague. There never was. The sickness was only... a pretext. The Plague Statute, Year 31, bears Queen Valdoria's own seal. She signed it, to quiet a famine she could not feed. Malgoth merely... obeyed it to the letter." },
-      { "speaker": "Archinquisitor Morvane", "portrait": "inquisitor_morvane", "text": "And the ledger's last page: the Queen's escape route, sold to Malgoth by an officer of her own guard. Sir Aldric's seal is on it. Take it. Decide what to do with the truth." },
-      { "speaker": "Kael (Gothic Paladin)", "portrait": "kael_tier3", "text": "...Aldric." }
+      {
+        "speaker": "Archinquisitor Morvane",
+        "portrait": "inquisitor_morvane",
+        "text": "...There was no plague. There never was. The sickness was only... a pretext. The Plague Statute, Year 31, bears Queen Valdoria's own seal. She signed it, to quiet a famine she could not feed. Malgoth merely... obeyed it to the letter."
+      },
+      {
+        "speaker": "Archinquisitor Morvane",
+        "portrait": "inquisitor_morvane",
+        "text": "And the ledger's last page: the Queen's escape route, sold to Malgoth by an officer of her own guard. Sir Aldric's seal is on it. Take it. Decide what to do with the truth."
+      },
+      {
+        "speaker": "Kael (Gothic Paladin)",
+        "portrait": "kael_tier3",
+        "text": "...Aldric."
+      }
     ],
     "choice_aldric": [
-      { "speaker": "Kael (Gothic Paladin)", "portrait": "kael_tier3", "text": "(The page is brittle. Aldric's seal, plain as day. He taught me to fight. He lied to me every day. He also kept me alive.)",
+      {
+        "speaker": "Kael (Gothic Paladin)",
+        "portrait": "kael_tier3",
+        "text": "(The page is brittle. Aldric's seal, plain as day. He taught me to fight. He lied to me every day. He also kept me alive.)",
         "choices": [
-          { "label": "Burn the page. Say nothing.", "set": ["aldric_forgiven"], "response": [
-            { "speaker": "Kael (Gothic Paladin)", "portrait": "kael_tier3", "text": "Everyone in this castle is guilty of something. I'm done adding to the list." } ] },
-          { "label": "Keep the page. Show it to everyone.", "set": ["aldric_exposed"], "response": [
-            { "speaker": "Kael (Gothic Paladin)", "portrait": "kael_tier3", "text": "The truth owes no one mercy. Not even him." } ] }
-        ] }
+          {
+            "label": "Burn the page. Say nothing.",
+            "set": [
+              "aldric_forgiven"
+            ],
+            "response": [
+              {
+                "speaker": "Kael (Gothic Paladin)",
+                "portrait": "kael_tier3",
+                "text": "Everyone in this castle is guilty of something. I am done adding to the list."
+              }
+            ]
+          },
+          {
+            "label": "Keep the page. Show it to everyone.",
+            "set": [
+              "aldric_exposed"
+            ],
+            "response": [
+              {
+                "speaker": "Kael (Gothic Paladin)",
+                "portrait": "kael_tier3",
+                "text": "The truth owes no one mercy. Not even him."
+              }
+            ]
+          },
+          {
+            "label": "Keep the page. Ask him first.",
+            "set": [
+              "aldric_confronted"
+            ],
+            "response": [
+              {
+                "speaker": "Kael (Gothic Paladin)",
+                "portrait": "kael_tier3",
+                "text": "I will ask. And then I will decide."
+              }
+            ]
+          }
+        ]
+      }
     ],
     "pendant_after_morvane": [
-      { "speaker": "Spirit of Queen Valdoria", "portrait": "queen_spirit", "text": "Now you deserve all of it, Kael. Malgoth did not merely poison me. He planted me. The tree that swallows my people is myself. I signed Morvane's statute in a famine, and I've paid for it ever since. I was made to feed him. Every villager taken by the roots, I was forced to swallow." },
-      { "speaker": "Kael (Gothic Paladin)", "portrait": "kael_tier3", "text": "...Then I won't just kill Malgoth. I'll free you, Your Majesty. And we'll both live with what we did." }
+      {
+        "speaker": "Spirit of Queen Valdoria",
+        "portrait": "queen_spirit",
+        "text": "Now you hold my shame entire, Kael. When winter broke our granaries, I inked that quarantine edict in cowardice. Malgoth did not merely poison me—he turned my guilt into soil."
+      },
+      {
+        "speaker": "Kael (Gothic Paladin)",
+        "portrait": "kael_tier3",
+        "text": "Then neither of us walks out blameless, Your Majesty. I will cut the tyrant down—and let the living bear the weight of what grows after."
+      }
     ],
     "memory_queen_room": [
-      { "speaker": "Spirit of Queen Valdoria", "portrait": "queen_spirit", "text": "This is my memory room, Kael. I once sat here with my handmaidens writing food laws. Look at the wall. Every scratch is a village name. Every name is now a root." },
-      { "speaker": "Spirit of Queen Valdoria", "portrait": "queen_spirit", "text": "Malgoth waits ahead. He'll offer you Lira. He doesn't lie about his power, but he lies about the price. Think carefully about what you choose." }
+      {
+        "speaker": "Spirit of Queen Valdoria",
+        "portrait": "queen_spirit",
+        "text": "In this chamber I once signed grain-laws beside my handmaidens. Look at the stonework—every tally mark is a vanished hamlet, and every root below wears its name."
+      },
+      {
+        "speaker": "Spirit of Queen Valdoria",
+        "portrait": "queen_spirit",
+        "text": "Malgoth awaits beyond the veil. He will dangle Lira before your grief, honest in his malice yet crooked in his terms. Guard what remains of your mercy."
+      }
     ],
     "boss_malgoth_intro": [
-      { "speaker": "Lord Malgoth, the Root-Gorged", "portrait": "lord_malgoth", "text": "Hhh... Morvane. Vespera. Beaten. By... a rat. A hungry rat. Come here. Come, I'm hungry. Did you bring... my pendant?" },
-      { "speaker": "Kael (Gothic Paladin)", "portrait": "kael_tier3", "text": "Every bite you took cost Lira and thousands more. I've come to collect." },
-      { "speaker": "Lord Malgoth, the Root-Gorged", "portrait": "lord_malgoth", "text": "Collect? Hehe... you've nothing. RISE, ROOTS... CHEW HIM!!" }
+      {
+        "speaker": "Lord Malgoth, the Root-Gorged",
+        "portrait": "lord_malgoth",
+        "text": "So the ledger-keepers fell... to a street-rat bearing the Queen's unburied seed. Look around you, boy. Every root here ended a famine in the high court."
+      },
+      {
+        "speaker": "Kael (Gothic Paladin)",
+        "portrait": "kael_tier3",
+        "text": "You starved the valley to gild a cellar of ghosts. Every loaf on your altar was stolen from a cradle—and I am here to foreclose your throne."
+      },
+      {
+        "speaker": "Lord Malgoth, the Root-Gorged",
+        "portrait": "lord_malgoth",
+        "text": "The strong have always tilled the weak—I merely spared them the pretense! Come then, little harvester... let the orchard taste your marrow!"
+      }
     ],
     "boss_malgoth_phase2": [
-      { "speaker": "Lord Malgoth, the Root-Gorged", "portrait": "lord_malgoth", "text": "Stop... stop a moment. Listen. Roots that swallow... can release. Give me the pendant, and your sister wakes tomorrow. I swear. Hhh... I swear." },
-      { "speaker": "Kael (Gothic Paladin)", "portrait": "kael_tier3", "text": "Lira wouldn't wake on top of a village's corpses. And you've never kept an oath." },
-      { "speaker": "Lord Malgoth, the Root-Gorged", "portrait": "lord_malgoth", "text": "...Then. I. Eat. You." }
+      {
+        "speaker": "Lord Malgoth, the Root-Gorged",
+        "portrait": "lord_malgoth",
+        "text": "Hold your blade, beggar! What the root swallows, the root can unbind. Yield me that glowing seed, and your sister wakes at dawn—unharmed, upon my crown!"
+      },
+      {
+        "speaker": "Kael (Gothic Paladin)",
+        "portrait": "kael_tier3",
+        "text": "Would Lira break bread over a thousand open graves? Keep your crown of rot, Malgoth—you only ever knew how to bargain with other men's lives."
+      },
+      {
+        "speaker": "Lord Malgoth, the Root-Gorged",
+        "portrait": "lord_malgoth",
+        "text": "Foolish mercy... Then rot beside her in the belly of the tree!!"
+      }
     ],
     "ending_choice": {
       "lines": [
-        { "speaker": "Spirit of Queen Valdoria", "portrait": "queen_spirit", "text": "The pendant is in your hand, Kael. I won't persuade you. Choose." }
+        {
+          "speaker": "Spirit of Queen Valdoria",
+          "portrait": "queen_spirit",
+          "text": "The pendant is in your hand, Kael. I will not persuade you. Choose."
+        }
       ],
       "choices": [
-        { "id": "plant", "label": "PLANT - Return the seed to the soil. The Queen heals, Lira wakes.", "requires": "potions_drunk < potion_threshold", "locked_cutscene": "ending_plant_locked", "cutscene": "ending_plant" },
-        { "id": "burn", "label": "BURN - Destroy the tree and the castle. Lira is free, the land barren.", "cutscene": "ending_burn" },
-        { "id": "feed", "label": "FEED - Replace Malgoth. Lira is free, Kael bound forever.", "cutscene": "ending_feed" },
-        { "id": "panen", "label": "HARVEST - Call them all home by name.", "hidden": true, "requires": "names submitted == 7 and potions_drunk <= 3", "cutscene": "ending_panen" }
+        {
+          "id": "plant",
+          "label": "PLANT - Return the seed to the soil. The Queen heals, Lira wakes.",
+          "requires": "potions_drunk < potion_threshold and (not aldric_exposed or aldric_confronted)",
+          "locked_cutscene": "ending_plant_locked",
+          "locked_variants": [
+            {
+              "when": "potions_drunk >= potion_threshold",
+              "cutscene": "ending_plant_locked"
+            },
+            {
+              "when": "aldric_exposed and not aldric_confronted",
+              "cutscene": "ending_plant_doubt"
+            }
+          ],
+          "cutscene": "ending_plant"
+        },
+        {
+          "id": "burn",
+          "label": "BURN - Destroy the tree and the castle. Lira is free, the land barren.",
+          "cutscene": "ending_burn"
+        },
+        {
+          "id": "feed",
+          "label": "FEED - Replace Malgoth. Lira is free, Kael bound forever.",
+          "cutscene": "ending_feed"
+        },
+        {
+          "id": "panen",
+          "label": "HARVEST - Call them all home by name.",
+          "hidden": true,
+          "requires": "name_notes_submitted == 7 and potions_drunk <= 3 and elara_forgiven",
+          "cutscene": "ending_panen"
+        }
       ]
     },
     "ending_cheat_1945": [
-      { "speaker": "Kael (Gothic Paladin)", "portrait": "kael_tier3", "text": "...Why does everything feel too easy? Like someone typed numbers above me. [ENDING NOT RECORDED]" }
+      {
+        "speaker": "Kael (Gothic Paladin)",
+        "portrait": "kael_tier3",
+        "text": "...Why does everything feel too easy? Like someone typed numbers above me. [ENDING NOT RECORDED]"
+      }
+    ],
+    "morvane_cameo_1": [
+      {
+        "speaker": "Archinquisitor Morvane",
+        "portrait": "inquisitor_morvane",
+        "text": "Subject sighted at Barricade Road. Pendant confirmed. Do not engage. Note: 'wheat thief, fled east.' I will strike it out when it is convenient."
+      }
+    ],
+    "morvane_cameo_2": [
+      {
+        "speaker": "Archinquisitor Morvane",
+        "portrait": "inquisitor_morvane",
+        "text": "Amended entry: 'wheat thief, survived quarantine.' Survival is merely paperwork, child. It is also temporary."
+      }
+    ],
+    "morvane_cameo_3": [
+      {
+        "speaker": "Archinquisitor Morvane",
+        "portrait": "inquisitor_morvane",
+        "text": "Third entry. You are remarkably difficult to close. The Cull Line is billed to the Captain's estate. Run, little debt. I enjoy watching a balance run."
+      }
+    ],
+    "gatehouse_sign": [
+      {
+        "speaker": "Notice, in Aldric's hand",
+        "portrait": "sir_aldric",
+        "text": "Roots can be cut at the base. Strike the node, not the vine. Two nodes within eight breaths. - A."
+      }
+    ],
+    "bridge_keeper_intro": [
+      {
+        "speaker": "Toll-Keeper Hale",
+        "portrait": "",
+        "text": "Toll. Everyone pays. The Treasurer's order. Gold, bread, name. Whatever you have."
+      },
+      {
+        "speaker": "Kael (Peasant)",
+        "portrait": "kael_tier1",
+        "text": "I have a pendant and a sister to find. Step aside."
+      },
+      {
+        "speaker": "Toll-Keeper Hale",
+        "portrait": "",
+        "text": "Then you pay in blood. Same as everyone."
+      }
+    ],
+    "bridge_keeper_outro": [
+      {
+        "speaker": "Toll-Keeper Hale",
+        "portrait": "",
+        "text": "...Four thousand two hundred sacks. I counted every one into the gate. I never counted what came back out. I never asked. It was the one rule that kept me alive."
+      },
+      {
+        "speaker": "Kael (Peasant)",
+        "portrait": "kael_tier1",
+        "text": "...You didn't ask because you knew."
+      }
+    ],
+    "aldric_vigil": [
+      {
+        "speaker": "Sir Aldric, Exiled Knight",
+        "portrait": "sir_aldric",
+        "text": "The Warden is through that door. Before him, a lesson. The Order flashes WHITE before it strikes. Block a heartbeat before the white lands, and you return the blow with interest. Red cannot be blocked. Red you dodge."
+      },
+      {
+        "speaker": "Sir Aldric, Exiled Knight",
+        "portrait": "sir_aldric",
+        "text": "The dummy swings white. Three clean returns and the gate opens. Do not argue with the dummy. It always wins on pride."
+      }
+    ],
+    "elara_vigil": [
+      {
+        "speaker": "Elara, Wandering Healer",
+        "portrait": "elara_herbalist",
+        "text": "Rest here. There is water and leaf. I still do not sell the red. Do not ask again, Kael. Not yet."
+      }
+    ],
+    "hunter_captain_intro": [
+      {
+        "speaker": "Hunter Captain Varro",
+        "portrait": "",
+        "text": "Seventh Hunter Company. Procedure: bring the pendant bearer to the Heart unharmed. Hold still, boy. It is cleaner for everyone."
+      },
+      {
+        "speaker": "Kael (Peasant)",
+        "portrait": "kael_tier1",
+        "text": "Unharmed? You burned my village!"
+      },
+      {
+        "speaker": "Hunter Captain Varro",
+        "portrait": "",
+        "text": "Burned, quarantined, recorded. Three different forms. I did all three on the same night."
+      }
+    ],
+    "hunter_captain_outro": [
+      {
+        "speaker": "Hunter Captain Varro",
+        "portrait": "",
+        "text": "...The Archinquisitor wants you in the Heart. Alive. The roots will not touch you. We cannot touch the pendant. You are the only courier it allows."
+      },
+      {
+        "speaker": "Kael (Peasant)",
+        "portrait": "kael_tier1",
+        "text": "He is using me."
+      },
+      {
+        "speaker": "Hunter Captain Varro",
+        "portrait": "",
+        "text": "Everyone is using you, boy. Question is whether you walk in on purpose."
+      }
+    ],
+    "siege_intro": [
+      {
+        "speaker": "Sir Aldric, Exiled Knight",
+        "portrait": "sir_aldric",
+        "text": "They tracked the camp to the alcove. Hold the line, boy!"
+      },
+      {
+        "speaker": "Bram, Old Blacksmith",
+        "portrait": "bram_blacksmith",
+        "text": "One anvil. One hammer. I will use both."
+      },
+      {
+        "speaker": "Kael (Peasant)",
+        "portrait": "kael_tier1",
+        "text": "(They are at opposite ends. I can only be at one.)"
+      }
+    ],
+    "siege_choice": {
+      "lines": [
+        {
+          "speaker": "Kael (Peasant)",
+          "portrait": "kael_tier1",
+          "text": "(The last hunter falls. One of them is still standing. The other is gone.)"
+        }
+      ],
+      "choices": [
+        {
+          "label": "I stayed with Bram.",
+          "set": [
+            "siege_loss_aldric"
+          ],
+          "siege_loss": "aldric",
+          "response": [
+            {
+              "speaker": "Bram, Old Blacksmith",
+              "portrait": "bram_blacksmith",
+              "text": "...They took Aldric to the Distillery. Do not ask me to be glad about that."
+            }
+          ]
+        },
+        {
+          "label": "I stayed with Aldric.",
+          "set": [
+            "siege_loss_bram"
+          ],
+          "siege_loss": "bram",
+          "response": [
+            {
+              "speaker": "Sir Aldric, Exiled Knight",
+              "portrait": "sir_aldric",
+              "text": "...They took the smith. He will be in the Distillery. You chose the old soldier over the iron, boy. I will not forgive myself, but I will use it."
+            }
+          ]
+        }
+      ]
+    },
+    "vex_throat3": [
+      {
+        "speaker": "Vex, Hooded Peddler",
+        "portrait": "vex_peddler",
+        "text": "Prices went up. War is expensive. For the thirsty it is expensive twice. Not personal. Heh."
+      },
+      {
+        "speaker": "Vex, Hooded Peddler",
+        "portrait": "vex_peddler",
+        "text": "Little advice, free: the bottles are heavy for what they hold. Ask who stoppered them."
+      }
+    ],
+    "bram_throat3": [
+      {
+        "speaker": "Bram, Old Blacksmith",
+        "portrait": "bram_blacksmith",
+        "text": "Hammer is cold. I cannot make you anything till you bring bones. Three bosses, three bones. That is a lot of dying for a sword."
+      },
+      {
+        "speaker": "Bram, Old Blacksmith",
+        "portrait": "bram_blacksmith",
+        "text": "Pruning knives. Sap-cages. Once, I forged those. Iron remembers what you used it for. Do not ask more."
+      }
+    ],
+    "elara_throat3": [
+      {
+        "speaker": "Elara, Wandering Healer",
+        "portrait": "elara_herbalist",
+        "text": "Whoever you left behind, you did not abandon them. You chose. Those are different. Do not let anyone tell you otherwise, not even me."
+      }
+    ],
+    "aldric_throat3": [
+      {
+        "speaker": "Sir Aldric, Exiled Knight",
+        "portrait": "sir_aldric",
+        "text": "The Warden fell? He was my lieutenant. Bramwell. He swore to close the gate until death. The roots took that oath too literally."
+      },
+      {
+        "speaker": "Sir Aldric, Exiled Knight",
+        "portrait": "sir_aldric",
+        "text": "That pendant is the Queen's heart-seed. With it, roots will not harm you. That is why they hunt you. ...How the Queen got the seed out, I would rather not discuss."
+      }
+    ],
+    "aldric_hint_vespera_v2": [
+      {
+        "speaker": "Sir Aldric, Exiled Knight",
+        "portrait": "sir_aldric",
+        "text": "Vespera throws vials in three colours. Her vats drink for her: whichever vat you ignore, she drains. The recipe is in the crypt. A vial can be blocked and thrown back if you time it right. And if your satchel is full of red, she will find you. She knows the taste."
+      }
+    ],
+    "vat_hall_sign": [
+      {
+        "speaker": "Chalk notes, Aldric's hand",
+        "portrait": "sir_aldric",
+        "text": "Her vats drink for her. Break them in the order of the recipe, not the order of the colours. Red is not first. Hit them in order, then her."
+      }
+    ],
+    "distillery_labels": [
+      {
+        "speaker": "Kael (Adventurer)",
+        "portrait": "kael_tier2",
+        "text": "(Rows of bottles, each with a paper label. 'D. Baker, Batch 12.' 'S. Seamstress, Batch 9.' 'Galen & Ruma, Batch 14.' The last two shelves hold names I know from home.)"
+      },
+      {
+        "speaker": "Kael (Adventurer)",
+        "portrait": "kael_tier2",
+        "text": "(The bottles in my satchel are the same shape. The same glass. The same label hand. I have been drinking them for a week.)"
+      }
+    ],
+    "captive_rescue_aldric": [
+      {
+        "speaker": "Sir Aldric, Exiled Knight",
+        "portrait": "sir_aldric",
+        "text": "You came. Foolish. Useful. Help me out of this chain and I will tell you what I did not at the camp."
+      }
+    ],
+    "captive_rescue_bram": [
+      {
+        "speaker": "Bram, Old Blacksmith",
+        "portrait": "bram_blacksmith",
+        "text": "Do not look at the cage. Look at the lock. Iron is iron. Free me and I will forge you whatever you need. Anything."
+      }
+    ],
+    "captive_rescue_fail": [
+      {
+        "speaker": "Kael (Adventurer)",
+        "portrait": "kael_tier2",
+        "text": "(The cage drops into the vat. The surface closes without a sound.)"
+      }
+    ],
+    "vex_trapped_choice": [
+      {
+        "speaker": "Vex, Hooded Peddler",
+        "portrait": "vex_peddler",
+        "text": "Kael! Do not look at me like that. Just look at the clot on my leg. Four breaths and the Cull Line takes us both.",
+        "choices": [
+          {
+            "label": "Pull him free. (costs 4 seconds)",
+            "set": [
+              "vex_saved"
+            ],
+            "response": [
+              {
+                "speaker": "Vex, Hooded Peddler",
+                "portrait": "vex_peddler",
+                "text": "...You are an idiot, boy. A magnificent, expensive idiot. I owe you. I hate owing."
+              }
+            ]
+          },
+          {
+            "label": "Keep running.",
+            "set": [
+              "vex_left"
+            ],
+            "response": [
+              {
+                "speaker": "Kael (Adventurer)",
+                "portrait": "kael_tier2",
+                "text": "(His shout is cut off by the roar behind me.)"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "elara_sanctuary": [
+      {
+        "speaker": "Elara, Wandering Healer",
+        "portrait": "elara_herbalist",
+        "text": "Sit. You are holding that note like a blade."
+      },
+      {
+        "speaker": "Kael (Gothic Paladin)",
+        "portrait": "kael_tier3",
+        "text": "E.R. Court Physician. The dosing tables that make the red potion work. It is your handwriting."
+      },
+      {
+        "speaker": "Elara, Wandering Healer",
+        "portrait": "elara_herbalist",
+        "text": "It is. I served Vespera for six years. I wrote the tables. I resigned the day I read Recipe No. 14. I have been writing names ever since because I cannot give back what I helped to make. That is not a defence."
+      },
+      {
+        "speaker": "Kael (Gothic Paladin)",
+        "portrait": "kael_tier3",
+        "text": "You watched me buy it. You let me drink it for a week.",
+        "choices": [
+          {
+            "label": "Stay. I will need you. (Forgive her.)",
+            "set": [
+              "elara_forgiven"
+            ],
+            "response": [
+              {
+                "speaker": "Elara, Wandering Healer",
+                "portrait": "elara_herbalist",
+                "text": "Then I will keep writing, and you will keep reading. The names will make the red lighter. Not clean. Lighter."
+              }
+            ]
+          },
+          {
+            "label": "Go. I cannot carry that too.",
+            "set": [
+              "elara_refused"
+            ],
+            "response": [
+              {
+                "speaker": "Elara, Wandering Healer",
+                "portrait": "elara_herbalist",
+                "text": "I understand. I will leave the book with you. I will keep the leaf and water. I cannot give you the book's mercy if you do not want it."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "elara_approach_confession": [
+      {
+        "speaker": "Elara, Wandering Healer",
+        "portrait": "elara_herbalist",
+        "text": "You never found the note. So I will say it plainly. I served Vespera for six years. I wrote the dosing tables. I left the day I read Recipe No. 14, and I have written names ever since.",
+        "choices": [
+          {
+            "label": "Stay. I will need you. (Forgive her.)",
+            "set": [
+              "elara_forgiven"
+            ],
+            "response": [
+              {
+                "speaker": "Elara, Wandering Healer",
+                "portrait": "elara_herbalist",
+                "text": "Then the book stays open. Every name takes a little of the red out of you. Not clean. Lighter."
+              }
+            ]
+          },
+          {
+            "label": "Go. I cannot carry that too.",
+            "set": [
+              "elara_refused"
+            ],
+            "response": [
+              {
+                "speaker": "Elara, Wandering Healer",
+                "portrait": "elara_herbalist",
+                "text": "I understand. I will leave the leaf and water. The book is yours to open or burn."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "aldric_sanctuary": [
+      {
+        "speaker": "Sir Aldric, Exiled Knight",
+        "portrait": "sir_aldric",
+        "text": "Morvane counts your wounds like debts. Three marks and his guillotine falls. A clean riposte pays all your marks back with interest. The pendant's Ward can take one guillotine, if you have the charge."
+      }
+    ],
+    "aldric_approach": [
+      {
+        "speaker": "Sir Aldric, Exiled Knight",
+        "portrait": "sir_aldric",
+        "text": "Malgoth heals by eating roots. Cut the nodes. When he rises into his second form, the pendant is your best weapon. His hunger finds hunger: the more red you carry, the longer he feeds."
+      },
+      {
+        "speaker": "Sir Aldric, Exiled Knight",
+        "portrait": "sir_aldric",
+        "text": "Whatever page you found in the chapel, remember I taught you to stand, not to judge."
+      }
+    ],
+    "aldric_approach_confrontation": [
+      {
+        "speaker": "Kael (Gothic Paladin)",
+        "portrait": "kael_tier3",
+        "text": "The ledger has your seal on the page that sold the Queen's escape. Tell me why."
+      },
+      {
+        "speaker": "Sir Aldric, Exiled Knight",
+        "portrait": "sir_aldric",
+        "text": "The Queen ordered it. She wanted the route sold as bait so the seed could slip out another way. I carried the order and the seal. She lived long enough to make it. I have regretted it every day since. I did not tell you because you would have stopped trusting me. I needed you to keep fighting."
+      },
+      {
+        "speaker": "Kael (Gothic Paladin)",
+        "portrait": "kael_tier3",
+        "text": "(He is telling the truth. That is the worst part.)",
+        "choices": [
+          {
+            "label": "Burn the page. I know why now.",
+            "set": [
+              "aldric_forgiven"
+            ],
+            "response": [
+              {
+                "speaker": "Sir Aldric, Exiled Knight",
+                "portrait": "sir_aldric",
+                "text": "You did not have to. Thank you."
+              }
+            ]
+          },
+          {
+            "label": "I will show it, with the reason.",
+            "set": [
+              "aldric_exposed"
+            ],
+            "response": [
+              {
+                "speaker": "Sir Aldric, Exiled Knight",
+                "portrait": "sir_aldric",
+                "text": "Then show all of it. The shame, and the order, and the Queen. I will stand there."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "pendant_lesson": [
+      {
+        "speaker": "Spirit of Queen Valdoria",
+        "portrait": "queen_spirit",
+        "text": "Press [L / C] to unleash SEAR (25% Charge): my heart-seed burns away root shields and staggers the grafted ones. Hold it near a sealed Lantern Gate to reveal what Malgoth hid. Both draw from what you have GIVEN — never from the red sap you have taken."
+      }
+    ],
+    "root_garden_kin": [
+      {
+        "speaker": "Spirit of Queen Valdoria",
+        "portrait": "queen_spirit",
+        "text": "These grafted ones are rooted into Malgoth. Their armour is my own wood. Sear opens it. The roots feel the seed, and they remember who they were."
+      }
+    ],
+    "gardener_intro": [
+      {
+        "speaker": "Gardener Oswin",
+        "portrait": "",
+        "text": "Queen's gardener. I tended the Tree when she was a woman. He told me to prune her roots. I pruned them. Now they prune me. Cut me before I bloom, boy."
+      }
+    ],
+    "gardener_outro": [
+      {
+        "speaker": "Gardener Oswin",
+        "portrait": "",
+        "text": "...Water the seed. Not me. If she grows from your hands, she will not grow as a prison. Tell her I kept the seeds you will need."
+      }
+    ],
+    "mina_voice": [
+      {
+        "speaker": "(a faint voice from the well)",
+        "portrait": "",
+        "text": "...Kael? Kael, is that you? Please. My leg is still in the root."
+      },
+      {
+        "speaker": "Kael (Adventurer)",
+        "portrait": "kael_tier2",
+        "text": "(I do not stop. I could not have. That is what I tell myself.)"
+      }
+    ],
+    "boss_vespera_outro_v2": [
+      {
+        "speaker": "Lady Vespera, Blood Alchemist",
+        "portrait": "lady_vespera",
+        "text": "Ah... that hurts. You read my labels, how rude. And how efficient. So you know. Every red drop was somebody."
+      },
+      {
+        "speaker": "Kael (Adventurer)",
+        "portrait": "kael_tier2",
+        "text": "How many?"
+      },
+      {
+        "speaker": "Lady Vespera, Blood Alchemist",
+        "portrait": "lady_vespera",
+        "text": "You drank {potions_drunk} bottles. I kept the count for you, sweet boy. Somebody should."
+      },
+      {
+        "speaker": "Lady Vespera, Blood Alchemist",
+        "portrait": "lady_vespera",
+        "text": "And your sister? I lied. My brother ordered her kept, not distilled. Bait for you. Yes, Malgoth is my brother. I wanted him dead long before you arrived. Hihi... because I am a coward."
+      }
+    ],
+    "choice_warden_v2": [
+      {
+        "speaker": "Bramwell",
+        "portrait": "warden_bramble",
+        "text": "(The roots loosen. A man's eyes look up from the bark.) ...Kill me... or leave me. The root will take me again... either way.",
+        "choices": [
+          {
+            "label": "Spare him. Walk away. (the Order will come for him)",
+            "set": [
+              "warden_spared"
+            ],
+            "response": [
+              {
+                "speaker": "Kael (Peasant)",
+                "portrait": "kael_tier1",
+                "text": "Keep your oath, Bramwell. Whatever is left of it."
+              }
+            ]
+          },
+          {
+            "label": "End it. Take his belongings. (+80 gold; Aldric will not teach advanced techniques)",
+            "set": [
+              "warden_killed"
+            ],
+            "gold": 80,
+            "response": [
+              {
+                "speaker": "Kael (Peasant)",
+                "portrait": "kael_tier1",
+                "text": "Rest. I am taking your coin. I need it more than you do."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "choice_aldric_v2": [
+      {
+        "speaker": "Kael (Gothic Paladin)",
+        "portrait": "kael_tier3",
+        "text": "(The page is brittle. Aldric's seal, plain as day. He taught me to fight. He lied to me every day. He also kept me alive.)",
+        "choices": [
+          {
+            "label": "Burn the page. Say nothing.",
+            "set": [
+              "aldric_forgiven"
+            ],
+            "response": [
+              {
+                "speaker": "Kael (Gothic Paladin)",
+                "portrait": "kael_tier3",
+                "text": "Everyone in this castle is guilty of something. I am done adding to the list."
+              }
+            ]
+          },
+          {
+            "label": "Keep the page. Show it to everyone.",
+            "set": [
+              "aldric_exposed"
+            ],
+            "response": [
+              {
+                "speaker": "Kael (Gothic Paladin)",
+                "portrait": "kael_tier3",
+                "text": "The truth owes no one mercy. Not even him."
+              }
+            ]
+          },
+          {
+            "label": "Keep the page. Ask him first.",
+            "set": [
+              "aldric_confronted"
+            ],
+            "response": [
+              {
+                "speaker": "Kael (Gothic Paladin)",
+                "portrait": "kael_tier3",
+                "text": "I will ask. And then I will decide."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "bram_ending_pressure": [
+      {
+        "speaker": "Bram, Old Blacksmith",
+        "portrait": "bram_blacksmith",
+        "text": "Do not let the seed go back in the same ground, Kael. I forged the cages that held it. Burn it, or it will be built again."
+      }
+    ],
+    "elara_feed_refusal": [
+      {
+        "speaker": "Elara, Wandering Healer",
+        "portrait": "elara_herbalist",
+        "text": "No. Not you. I wrote a thousand names so I would never write yours in that book."
+      }
     ]
   },
   "vex_hints": [
-    { "room": "tower", "text": "There's a cracked wall on the west side of the Outer Wall Tower. A hidden armory sits behind it." },
-    { "room": "secret", "text": "In the hidden armory: a chest with a tax ledger, and the relic Bram wants for Paladin armour." },
-    { "room": "crypt", "text": "The Hall of Tombs hides a chest in the upper-right alcove. A recipe is in there. Read it with a strong stomach." },
-    { "room": "gallery", "text": "In the Gallery, the stone handmaidens weep. Check the base of the second statue." },
-    { "room": "clock", "text": "Atop the Clock Tower, a steel plate lies behind the slow gear. The Order's hunters left it." }
+    {
+      "room": "tower",
+      "text": "A cracked wall on the west side of the Outer Wall Tower, near the bottom. A hidden armory sits behind it."
+    },
+    {
+      "room": "secret",
+      "text": "In the hidden armory: a chest with a tax ledger, and the relic Bram wants for Paladin armour."
+    },
+    {
+      "room": "crypt",
+      "text": "The Hall of Tombs hides a chest on the upper platform at the east end. A recipe is in there. Read it with a strong stomach."
+    },
+    {
+      "room": "gallery",
+      "text": "In the Gallery, the stone handmaidens weep. Check the base of the second statue."
+    },
+    {
+      "room": "clock",
+      "text": "Atop the Clock Tower, a steel plate lies on the top platform, behind the gear gate. The Order's hunters left it."
+    }
   ],
   "lore_notes": [
-    { "id": "note_tax_ledger", "room": "secret", "pickup": "TREASURE_CHEST", "title": "Tax Cart Ledger",
+    {
+      "id": "note_tax_ledger",
+      "room": "secret",
+      "pickup": "TREASURE_CHEST",
+      "title": "Tax Cart Ledger",
       "text": "This season's wheat: 4,200 sacks. Delivered to the city granary: 0. Delivered to the Gate, by order of the Treasurer: 4,200. Morvane's note: 'The people need not know the final destination. Record it as shrinkage.' In the margin, in a hand not his: 'Recipients of wheat: Dorin the baker, Senna the seamstress. Do not send to them.'",
-      "names": ["Dorin", "Senna"] },
-    { "id": "note_warden_oath", "room": "warden", "pickup": "LORE_NOTE", "title": "The Gatekeeper's Oath",
+      "names": [
+        "Dorin",
+        "Senna"
+      ]
+    },
+    {
+      "id": "note_warden_oath",
+      "room": "warden",
+      "pickup": "LORE_NOTE",
+      "title": "The Gatekeeper's Oath",
       "text": "I, Bramwell, swear to close this gate against roots and uninvited guests until my last breath. (In different ink:) My breath is spent. But I still close it. Someone tell Aldric. Beneath the oath, two names scratched with a nail: Tarun and Hesti. 'Those I dragged. Forgive me.'",
-      "names": ["Tarun", "Hesti"] },
-    { "id": "note_crypt_recipe", "room": "crypt", "pickup": "TREASURE_CHEST", "title": "Vespera's Recipe No. 14",
+      "names": [
+        "Tarun",
+        "Hesti"
+      ]
+    },
+    {
+      "id": "note_crypt_recipe",
+      "room": "crypt",
+      "pickup": "TREASURE_CHEST",
+      "title": "Vespera's Recipe No. 14",
       "text": "One small village yields ninety bottles of 'Healing Potion'. Add a little red dye so it isn't obvious. Sell through travelling peddlers. The people pay to drink their own neighbours. Funny, isn't it? Footnote: 'Today's batch from Galen and Ruma. Slightly bitter.'",
-      "names": ["Galen", "Ruma"] },
-    { "id": "note_vespera_journal", "room": "vespera", "pickup": "LORE_NOTE", "title": "Vespera's Private Journal",
+      "names": [
+        "Galen",
+        "Ruma"
+      ]
+    },
+    {
+      "id": "note_vespera_journal",
+      "room": "vespera",
+      "pickup": "LORE_NOTE",
+      "title": "Vespera's Private Journal",
       "text": "The little girl the roots held in the slum village, do not distil her. My brother's order. 'Keep her above, near the throne. Her brother will come, with the pendant at his neck.' I envy her. He is almost tender with one soul. If only he had been tender when we were children. On the next page, a list of jars: Pip, Hobb. Two small names I crossed out carefully so the ink wouldn't smear.",
-      "names": ["Pip", "Hobb"] },
-    { "id": "note_gallery_ladies", "room": "gallery", "pickup": "LORE_NOTE", "title": "The Petrified Handmaidens",
+      "names": [
+        "Pip",
+        "Hobb"
+      ]
+    },
+    {
+      "id": "note_gallery_ladies",
+      "room": "gallery",
+      "pickup": "LORE_NOTE",
+      "title": "The Petrified Handmaidens",
       "text": "The Queen's handmaidens refused to drink the Tree's sap. Malgoth ordered the roots to wrap their heads one by one, turning them to green-eyed stone. The statues still watch the gallery. Some still weep. Names carved on the bases: Nara and Salma.",
-      "names": ["Nara", "Salma"] },
-    { "id": "note_morvane_orders", "room": "chapel", "pickup": "LORE_NOTE", "title": "Plague Order Directive",
+      "names": [
+        "Nara",
+        "Salma"
+      ]
+    },
+    {
+      "id": "note_morvane_orders",
+      "room": "chapel",
+      "pickup": "LORE_NOTE",
+      "title": "Plague Order Directive",
       "text": "Standard procedure: (1) announce plague, (2) isolate the village, (3) burn the granary, (4) deliver the remaining townsfolk to the roots, (5) record as 'natural death'. Never mention 'the Tree'. Order physicians only heal. They do not kill. Attached quarantine list: Bima, Orin. Status: 'recorded'.",
-      "names": ["Bima", "Orin"] },
-    { "id": "note_malgoth_diary", "room": "approach", "pickup": "LORE_NOTE", "title": "Malgoth's Diary (Last Page)",
+      "names": [
+        "Bima",
+        "Orin"
+      ]
+    },
+    {
+      "id": "note_malgoth_diary",
+      "room": "approach",
+      "pickup": "LORE_NOTE",
+      "title": "Malgoth's Diary (Last Page)",
       "text": "The Tree... refuses. Each day... slower. My belly... empty, though I fill it. I need... the seed. Her heart-seed. Without it... I rot... and the Tree... wakes... Hhh. Hungry. Hungry. HUNGRY. (In another, shaky hand:) Margit. Teo. I remember their names. Why do I remember their names?",
-      "names": ["Margit", "Teo"] }
-  ]
+      "names": [
+        "Margit",
+        "Teo"
+      ]
+    },
+    {
+      "id": "note_forge_requisition",
+      "room": "throat_1",
+      "pickup": "LORE_NOTE",
+      "title": "Order Requisition: Outer Gate Forge",
+      "text": "Requisition: 30 pruning knives, 12 sap-cages, 8 bark-clamps. Smith: 'B.', Outer Gate Camp. Paid in full on delivery. Note in the margin: 'He says he will not make another. They always say that.'",
+      "names": []
+    },
+    {
+      "id": "note_hunter_dispatch",
+      "room": "throat_2",
+      "pickup": "LORE_NOTE",
+      "title": "Dispatch to the Seventh Company",
+      "text": "Do not take the pendant bearer. Do not touch the pendant. Let the boy pass: roots will not harm him and so he will walk where we cannot. Escort him to the Heart without his knowing. A.M.",
+      "names": []
+    },
+    {
+      "id": "note_physician_initials",
+      "room": "distillery",
+      "pickup": "LORE_NOTE",
+      "title": "Dosing Table, Initials E.R.",
+      "text": "Dosing table for 'Healing Potion', Batch 11. Initials E.R., Court Physician. Resigned the day Recipe No. 14 was written. Below it, in a different pen: 'You left, and still the table works. Thank you, dear. - V.'",
+      "names": []
+    }
+  ],
+  "gift_bottle_notes": {
+    "vespera_gift_1": "For the road, sweet boy. I hope it suits your taste. - V.",
+    "vespera_gift_2": "Still thirsty? Hihi. A growing boy needs his strength. - V.",
+    "vespera_gift_3": "You are so close to the Heart now. Drink up. You will want to be strong for what he shows you. - V."
+  }
 }

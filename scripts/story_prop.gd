@@ -45,6 +45,20 @@ func _ready() -> void:
 			sprite.frame_coords = Vector2i(1, 3)
 			sprite.position = Vector2(0, -20)
 			sprite.scale = Vector2(0.18, 0.18)
+		"SIGN", "LABEL_SHELF", "DEBRIS":
+			sprite.frame_coords = Vector2i(0, 3)
+			sprite.position = Vector2(0, -18)
+			sprite.scale = Vector2(0.18, 0.18)
+			if prop_kind == "DEBRIS":
+				sprite.modulate = Color(0.5, 0.45, 0.4)
+		"VAT_RED", "VAT_GREEN", "VAT_BLUE":
+			sprite.texture = preload("res://assets/sprites/vfx_roots_and_items_spritesheet.png")
+			sprite.hframes = 6
+			sprite.vframes = 3
+			sprite.frame_coords = Vector2i(4, 2)
+			sprite.position = Vector2(0, -20)
+			sprite.scale = Vector2(0.24, 0.24)
+			sprite.modulate = Color(1.0, 0.35, 0.35) if prop_kind == "VAT_RED" else (Color(0.4, 1.0, 0.5) if prop_kind == "VAT_GREEN" else Color(0.45, 0.65, 1.0))
 		"VILLAGER":
 			if villager_kind == "PANICKED" and dialogue_id == "":
 				flee_row = 1 if (int(position.x / 24.0) % 2 == 1) else 0
@@ -150,6 +164,11 @@ func _process(delta: float) -> void:
 				sprite.position.y = base_pos.y + sin(anim_timer * 2.5) * 0.8
 
 func interact(player: HeroPlayer, dialogue_box: Node) -> void:
+	if prop_kind == "COCOON" and dialogue_id != "" and not StoryState.has_event("touched_" + dialogue_id):
+		StoryState.mark_event("touched_" + dialogue_id)
+		StoryState.add_pendant_charge(10)
+	if dialogue_id == "distillery_labels":
+		StoryState.reveal_potion_truth()
 	if dialogue_box == null:
 		return
 	if dialogue_id != "" and dialogue_box.has_method("start_dialogue"):

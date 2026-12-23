@@ -86,6 +86,7 @@ var full_map: MiniMap
 # ============================================================================
 
 func _ready() -> void:
+	add_to_group("main_world")
 	_setup_bgm()
 	_setup_overlay()
 	_init_tile_themes()
@@ -102,13 +103,55 @@ func _ready() -> void:
 	var start_room := start_room_id
 	if not rooms.has(start_room) and not rooms.is_empty():
 		start_room = String(rooms.keys()[0])
-	_load_room(start_room, "start")
+
+	if not StoryState.pending_load_world.is_empty():
+		var w: Dictionary = StoryState.pending_load_world
+		StoryState.pending_load_world = {}
+		visited = w.get("visited", {}).duplicate()
+		bosses_defeated = w.get("bosses_defeated", {}).duplicate()
+		collected = w.get("collected", {}).duplicate()
+		broken_walls = w.get("broken_walls", {}).duplicate()
+		chaos_escaped = bool(w.get("chaos_escaped", false))
+		var saved_room := String(w.get("checkpoint_room", start_room))
+		if rooms.has(saved_room):
+			start_room = saved_room
+		player.apply_tier(int(w.get("tier", 0)) as HeroPlayer.GearTier, false)
+		player.hp = maxi(1, int(w.get("hp", player.hp)))
+		player.gold = int(w.get("gold", 0))
+		player.potions = int(w.get("potions", 1))
+		player.emit_signal("gold_changed", player.gold)
+		player.emit_signal("potions_changed", player.potions)
+		player.emit_signal("hp_changed", player.hp, StoryState.get_effective_max_hp(player.TIER_STATS[player.current_tier]["max_hp"]))
+		var sx := float(w.get("pos_x", 0.0))
+		var sy := float(w.get("pos_y", 0.0))
+		if sx != 0.0 or sy != 0.0:
+			_load_room(start_room, "", true, Vector2(sx, sy))
+		else:
+			_load_room(start_room, "start")
+	else:
+		_load_room(start_room, "start")
 	checkpoint_room = start_room
 	player.checkpoint_position = player.global_position
 	last_checkpoint_pos = player.checkpoint_position
 
 	fade_rect.color.a = 1.0
 	create_tween().tween_property(fade_rect, "color:a", 0.0, 0.6)
+
+func save_game_progress() -> void:
+	StoryState.save_to_disk({
+		"tier": int(player.current_tier),
+		"hp": player.hp,
+		"gold": player.gold,
+		"potions": player.potions,
+		"checkpoint_room": current_room_id,
+		"pos_x": player.checkpoint_position.x,
+		"pos_y": player.checkpoint_position.y,
+		"visited": visited,
+		"bosses_defeated": bosses_defeated,
+		"collected": collected,
+		"broken_walls": broken_walls,
+		"chaos_escaped": chaos_escaped
+	})
 
 func _setup_bgm() -> void:
 	bgm_player = AudioStreamPlayer.new()
@@ -162,8 +205,8 @@ func _music_key(room_id: String, theme: String) -> String:
 		return "camp"
 	match theme:
 		"chaos": return "village_fire"
-		"outer": return "jaws"
-		"catacomb": return "stomach"
+		"outer", "throat": return "jaws"
+		"catacomb", "veins": return "stomach"
 		"royal", "clock": return "heart"
 		"sanctum": return "belly"
 	return "jaws"
@@ -339,6 +382,27 @@ func _init_tile_themes() -> void:
 			"spike": [tex_core, Vector2i(2, 3), white],
 			"decor": [tex_cata, Vector2i(3, 1), white],
 		},
+		"throat": {
+			"surface": [tex_arch, Vector2i(0, 0), Color(0.88, 0.80, 0.78)],
+			"ceiling": [tex_core, Vector2i(3, 0), Color(0.68, 0.60, 0.65)],
+			"fill": [tex_core, Vector2i(1, 0), Color(0.46, 0.40, 0.48)],
+			"platform": [tex_core, Vector2i(1, 2), Color(0.92, 0.84, 0.82)],
+			"slope_r": [tex_core, Vector2i(4, 2), Color(0.85, 0.78, 0.82)],
+			"slope_l": [tex_core, Vector2i(5, 2), Color(0.85, 0.78, 0.82)],
+			"spike": [tex_core, Vector2i(2, 3), white],
+			"decor": [tex_core, Vector2i(0, 3), white],
+		},
+		"veins": {
+			"surface": [tex_root, Vector2i(1, 0), Color(1.0, 0.65, 0.68)],
+			"ceiling": [tex_cata, Vector2i(3, 0), Color(0.72, 0.45, 0.50)],
+			"fill": [tex_cata, Vector2i(0, 0), Color(0.48, 0.25, 0.30)],
+			"platform": [tex_root, Vector2i(1, 1), Color(1.0, 0.70, 0.72)],
+			"slope_r": [tex_core, Vector2i(4, 2), Color(0.95, 0.65, 0.68)],
+			"slope_l": [tex_core, Vector2i(5, 2), Color(0.95, 0.65, 0.68)],
+			"spike": [tex_root, Vector2i(1, 2), Color(1.0, 0.55, 0.55)],
+			"decor": [tex_cata, Vector2i(3, 1), Color(1.0, 0.65, 0.65)],
+			"hang": [tex_root, Vector2i(6, 1), Color(0.95, 0.55, 0.58)],
+		},
 		"sanctum": {
 			"surface": [tex_root, Vector2i(1, 0), white],
 			"ceiling": [tex_root, Vector2i(3, 0), Color(0.75, 0.75, 0.75)],
@@ -376,6 +440,11 @@ func _process(delta: float) -> void:
 
 	if Input.is_action_just_pressed("map") and full_map:
 		full_map.visible = not full_map.visible
+
+	if Input.is_action_just_pressed("codex_menu") and not player.controls_locked and not player.is_dead and (dialogue_box == null or not dialogue_box.is_active):
+		var cm := CodexMenu.new()
+		add_child(cm)
+		cm.open(player)
 
 	if player.checkpoint_position != last_checkpoint_pos:
 		last_checkpoint_pos = player.checkpoint_position
@@ -433,6 +502,7 @@ func _load_room(room_id: String, entry: String, use_pos: bool = false, pos_overr
 	_unload_room()
 	current_room_id = room_id
 	visited[room_id] = true
+	StoryState.on_room_entered()
 	current_gates.clear()
 	spinning_gears.clear()
 	chaos_pursuer_node = null
@@ -471,6 +541,7 @@ func _load_room(room_id: String, entry: String, use_pos: bool = false, pos_overr
 	var theme: String = data["theme"]
 	_apply_theme(theme)
 	var room_name: String = StoryState.get_room_title(room_id, data.get("name", room_id))
+	StoryState.current_room_title = room_name
 	hud.set_zone_name(room_name)
 
 	if _is_chaos_room(room_id):
@@ -489,6 +560,12 @@ func _load_room(room_id: String, entry: String, use_pos: bool = false, pos_overr
 	elif room_id == "memory" and not StoryState.has_event("memory_queen_room"):
 		StoryState.mark_event("memory_queen_room")
 		_queue_story_sequence([{"type": "dlg", "id": "memory_queen_room"}])
+	elif room_id == "descent" and StoryState.has_flag("left_neighbor") and not StoryState.has_event("mina_voice_played"):
+		StoryState.mark_event("mina_voice_played")
+		_queue_story_sequence([{"type": "dlg", "id": "mina_voice"}])
+	elif room_id == "approach" and StoryState.has_flag("aldric_confronted") and not StoryState.has_event("aldric_confront_done"):
+		StoryState.mark_event("aldric_confront_done")
+		_queue_story_sequence([{"type": "dlg", "id": "aldric_approach_confrontation"}])
 
 func _apply_theme(theme: String) -> void:
 	if theme != current_theme:
@@ -526,9 +603,11 @@ func _theme_act(theme: String) -> int:
 	match theme:
 		"chaos": return 0
 		"outer": return 1
-		"catacomb": return 2
-		"royal", "clock": return 3
-		"sanctum": return 4
+		"throat": return 2
+		"catacomb": return 3
+		"veins": return 4
+		"royal", "clock": return 5
+		"sanctum": return 6
 	return 1
 
 func _theme_zone(theme: String) -> String:
@@ -542,11 +621,13 @@ func _theme_zone(theme: String) -> String:
 
 func _theme_banner(theme: String) -> String:
 	match theme:
-		"chaos": return "MALAM PANEN AKAR — LARI KE KANAN!"
-		"outer": return "RAHANG — TEMBOK LUAR KASTIL VALDORIA"
-		"catacomb": return "LAMBUNG — CATACOMBS & LABORATORIUM DARAH"
-		"royal", "clock": return "JANTUNG — GALERI KERAJAAN & MENARA JAM"
-		"sanctum": return "PERUT — OVERGROWN ROOT SANCTUM"
+		"chaos": return "HARVEST NIGHT — RUN EAST!"
+		"outer": return "THE JAWS — OUTER WALL"
+		"throat": return "THE THROAT — HUNTERS' PASSAGE"
+		"catacomb": return "THE STOMACH — CATACOMBS & DISTILLERY"
+		"veins": return "THE VEINS — THE CULL LINE"
+		"royal", "clock": return "THE HEART — ROYAL GALLERY & CLOCK TOWER"
+		"sanctum": return "THE BELLY — OVERGROWN ROOT SANCTUM"
 	return ""
 
 func _theme_bg(theme: String) -> Texture2D:
@@ -688,13 +769,33 @@ func _build_room(room_id: String, data: Dictionary) -> void:
 					if not broken_walls.has(wkey):
 						_spawn_breakable(entities, x, y, wkey)
 				"D":
-					if gate_closed:
+					# Only spawn boss exit gates on the right side (x > 8) so left entry doors never trap Kael outside!
+					if gate_closed and x > 8:
 						_spawn_gate(entities, x, y)
 
 	_add_decor(decor, theme, grid, w, h)
+	if room_id == "throne":
+		_add_throne_backdrop(decor, w, h)
+	_spawn_destructible_corridor_props(entities, room_id, theme, grid, w, h)
 	_add_boundaries(solid_body, w * T, h * T)
 	_add_exits(data)
 	_spawn_entities(entities, room_id, data)
+
+func _spawn_destructible_corridor_props(parent: Node2D, room_id: String, theme: String, grid: Array, w: int, h: int) -> void:
+	# Soul of Darkness / Castlevania feel: smashable candelabras & urns spaced along corridors
+	if room_id in ["camp", "sanctuary", "memory", "throne", "warden_vigil"]:
+		return
+	var floor_y := h - 2
+	if floor_y < 3:
+		return
+	var x := 10
+	while x < w - 8:
+		if _cell(grid, x, floor_y) == "#" and _cell(grid, x, floor_y - 1) == "." and _cell(grid, x, floor_y - 2) == ".":
+			var dp := DestructibleProp.new()
+			dp.prop_style = 1 if theme in ["catacomb", "veins", "sanctum"] else 0
+			dp.position = Vector2(x * T + T * 0.5, floor_y * T)
+			parent.add_child(dp)
+		x += 12
 
 func _place_tile(parent: Node2D, theme: String, kind: String, x: int, y: int) -> void:
 	var th: Dictionary = tile_themes.get(theme, tile_themes["outer"])
@@ -755,6 +856,28 @@ func _add_decor(parent: Node2D, theme: String, grid: Array, w: int, h: int) -> v
 			parent.add_child(gear)
 			spinning_gears.append(gear)
 			i += 10
+
+func _add_throne_backdrop(parent: Node2D, w: int, h: int) -> void:
+	var tx := (w - 6) * T
+	var ty := (h - 2) * T
+	for i in range(2):
+		var th := Sprite2D.new()
+		th.texture = tex_root
+		th.region_enabled = true
+		th.region_rect = Rect2(i * 128, 3 * 128, 128, 128)
+		th.position = Vector2(tx + i * 32.0, ty - 24.0)
+		th.scale = Vector2(0.32, 0.36)
+		th.modulate = Color(0.92, 0.96, 0.88, 0.92)
+		parent.add_child(th)
+	var lira := Sprite2D.new()
+	lira.texture = preload("res://assets/sprites/villagers_and_cocoons_spritesheet.png")
+	lira.hframes = 4
+	lira.vframes = 4
+	lira.frame_coords = Vector2i(3, 2)
+	lira.position = Vector2(w * T * 0.5, 3.2 * T)
+	lira.scale = Vector2(0.28, 0.28)
+	lira.modulate = Color(0.85, 1.05, 0.90, 0.88)
+	parent.add_child(lira)
 
 func _add_rect_shape(body: StaticBody2D, sx: int, length: int, y: int) -> void:
 	var shape := RectangleShape2D.new()
@@ -885,13 +1008,119 @@ func _spawn_gate(parent: Node2D, x: int, y: int) -> void:
 
 func _spawn_entities(parent: Node2D, room_id: String, data: Dictionary) -> void:
 	var idx := 0
-	for ent in data.get("entities", []):
+	var ent_list: Array = data.get("entities", []).duplicate()
+	# Apply v2 state_overrides (e.g. camp abandoned after Warden)
+	var overrides: Dictionary = data.get("state_overrides", {})
+	var removed_types: Array = []
+	for ov_key in overrides:
+		var ov: Dictionary = overrides[ov_key]
+		if StoryState.eval_condition(String(ov.get("condition", ""))):
+			removed_types.append_array(ov.get("remove_entity_types", []))
+			ent_list.append_array(ov.get("add", []))
+	for ent in ent_list:
 		idx += 1
 		var e: Dictionary = ent
 		var etype: String = e["type"]
-		var at: Array = e["at"]
+		if etype in removed_types:
+			continue
+		if e.has("present_if") and not StoryState.eval_condition(String(e["present_if"])):
+			continue
+		var at: Array = e.get("at", [4, 10])
 		var pos := Vector2(float(at[0]) * T + T * 0.5, float(at[1]) * T)
 		match etype:
+			"cameo", "trigger", "tutorial":
+				var tid := String(e.get("id", room_id + "_" + str(idx)))
+				if StoryState.has_event("trig_" + tid):
+					continue
+				var tr := Area2D.new()
+				tr.collision_layer = 0
+				tr.collision_mask = 1
+				var cs := CollisionShape2D.new()
+				var sh := RectangleShape2D.new()
+				if e.has("rect"):
+					var rr: Array = e["rect"]
+					sh.size = Vector2(float(rr[2]) * T, float(rr[3]) * T)
+					cs.position = Vector2((float(rr[0]) + float(rr[2]) * 0.5) * T, (float(rr[1]) + float(rr[3]) * 0.5) * T)
+				else:
+					sh.size = Vector2(36.0, 220.0)
+					cs.position = Vector2(float(e.get("trigger_x", at[0])) * T, 6.0 * T)
+				cs.shape = sh
+				tr.add_child(cs)
+				var tdlg := String(e.get("dlg", ""))
+				tr.body_entered.connect(func(b: Node2D):
+					if b == player and not StoryState.has_event("trig_" + tid):
+						StoryState.mark_event("trig_" + tid)
+						if tdlg != "":
+							_queue_story_sequence([{"type": "dlg", "id": tdlg}])
+				)
+				parent.add_child(tr)
+			"wave_defense":
+				var wid := String(e.get("id", "alcove_siege"))
+				var pre := String(e.get("precondition", ""))
+				if not StoryState.has_event("done_" + wid) and (pre == "" or StoryState.eval_condition(pre)):
+					StoryState.mark_event("done_" + wid)
+					var siege := AlcoveSiegeController.new()
+					parent.add_child(siege)
+					var floor_py := float(data["map"].size() - 2) * T
+					_queue_story_sequence([{"type": "dlg", "id": String(e.get("intro_dlg", "siege_intro"))}])
+					if dialogue_box:
+						dialogue_box.dialogue_finished.connect(func(_id: String):
+							if is_instance_valid(siege) and not siege.started:
+								siege.start_siege(floor_py)
+						, CONNECT_ONE_SHOT)
+			"chase":
+				var cdir := String(e.get("dir", "up"))
+				var cstart: Array = e.get("start", [10, 36])
+				var cl := CullLinePursuer.new()
+				cl.position = Vector2(0.0, float(cstart[1]) * T)
+				cl.setup(cdir, float(e.get("speed_tiles_per_s", 1.6)), float(e.get("pulse_stall_s", 3.0)), float(_grid_width(data["map"])) * T, T)
+				parent.add_child(cl)
+			"puzzle_sequence":
+				var vp := VatOrderPuzzle.new()
+				vp.setup(String(e.get("id", "vat_order")), Vector2(float(data["map"][0].length()) * 0.5 * T, float(data["map"].size() - 2) * T), T)
+				parent.add_child(vp)
+			"captive":
+				var cid := String(e.get("who", "vex"))
+				var cdlg := String(e.get("dlg", ""))
+				if cdlg == "captive_rescue":
+					cdlg = "captive_rescue_bram" if StoryState.siege_loss == "bram" else "captive_rescue_aldric"
+				var cp := StoryProp.new()
+				cp.prop_kind = "VILLAGER"
+				cp.villager_kind = "WOUNDED"
+				cp.dialogue_id = cdlg
+				cp.prompt_text = "[E] Free " + cid.capitalize()
+				cp.position = pos
+				parent.add_child(cp)
+			"moving_platform":
+				var mp := MovingPlatform.new()
+				mp.axis = String(e.get("axis", "y"))
+				mp.move_range = float(e.get("range", 4)) * T
+				mp.period_s = float(e.get("period_s", 3.0))
+				mp.tile_len = int(e.get("len", 3))
+				mp.position = pos
+				parent.add_child(mp)
+			"vein_current":
+				var vc := VeinCurrent.new()
+				vc.setup(e.get("rect", [4, 14, 6, 4]), e.get("push", [1, 0]), float(e.get("force", 2.5)), T)
+				parent.add_child(vc)
+			"pendant_gate":
+				var pg := PuzzleGate.new()
+				pg.puzzle_id = String(e.get("id", "pendant_gate"))
+				pg.req_count = 1
+				pg.position = pos
+				parent.add_child(pg)
+				var lv := PuzzleLever.new()
+				lv.puzzle_id = pg.puzzle_id
+				lv.lever_key = pg.puzzle_id + ":pendant"
+				lv.charge_cost = int(e.get("charge_req", 25))
+				lv.label_text = "Lantern Gate (%d%% Charge)" % lv.charge_cost
+				lv.position = pos + Vector2(-24, 24)
+				lv.toggled.connect(func(pid: String):
+					for g in get_tree().get_nodes_in_group("puzzle_gates"):
+						if g is PuzzleGate and g.puzzle_id == pid:
+							g.check_unlocked()
+				)
+				parent.add_child(lv)
 			"npc":
 				var hide_b := String(e.get("hide_after_boss", ""))
 				if hide_b != "" and bosses_defeated.has(hide_b):
@@ -919,6 +1148,9 @@ func _spawn_entities(parent: Node2D, room_id: String, data: Dictionary) -> void:
 				sp_prop.prompt_text = String(e.get("prompt", ""))
 				sp_prop.position = pos
 				parent.add_child(sp_prop)
+				if sp_prop.prop_kind == "COCOON" and StoryState.has_perk("Margit") and not StoryState.has_event("margit_room_" + room_id):
+					StoryState.mark_event("margit_room_" + room_id)
+					StoryState.add_pendant_charge(5)
 			"villager":
 				var vil := StoryProp.new()
 				vil.prop_kind = "VILLAGER"
@@ -931,7 +1163,15 @@ func _spawn_entities(parent: Node2D, room_id: String, data: Dictionary) -> void:
 				parent.add_child(vil)
 			"dummy":
 				var dm := TrainingDummy.new()
+				dm.opens_gate_id = String(e.get("opens", ""))
+				dm.hits_required = int(e.get("hits_required", 3))
 				dm.position = pos
+				if dm.opens_gate_id != "":
+					dm.trial_completed.connect(func(gid: String):
+						for g in get_tree().get_nodes_in_group("puzzle_gates"):
+							if g is PuzzleGate and g.puzzle_id == gid:
+								g.check_unlocked()
+					)
 				parent.add_child(dm)
 			"puzzle_lever":
 				var lv := PuzzleLever.new()
@@ -952,12 +1192,38 @@ func _spawn_entities(parent: Node2D, room_id: String, data: Dictionary) -> void:
 				pg.position = pos
 				parent.add_child(pg)
 			"minion":
-				if NewEnemy.Kind.has(String(e["kind"])):
+				var kind_str := String(e["kind"])
+				var v2_new_map := {
+					"BARK_SENTRY": ["TITHE_COLLECTOR", Color(0.72, 1.0, 0.72)],
+					"GRAFT_KNIGHT": ["PLAGUE_KNIGHT", Color(0.68, 1.0, 0.65)],
+					"ROOT_LASHER": ["SPORE_GARDENER", Color(0.65, 1.0, 0.55)],
+					"BLOOM_TURRET": ["SPORE_GARDENER", Color(1.0, 0.65, 0.85)],
+					"HUNTER_BEAK": ["HALBERD_KNIGHT", Color(0.95, 0.85, 0.85)],
+					"ORDER_CROSSBOW": ["SPORE_GARDENER", Color(0.85, 0.82, 1.0)],
+					"VAT_LEECH": ["BLOOD_SIPHON", Color(1.0, 0.45, 0.45)],
+					"BOTTLE_WRAITH": ["BLOOD_SIPHON", Color(0.85, 0.55, 1.0)],
+					"PLATELET_SWARM": ["BLOOD_SIPHON", Color(1.0, 0.35, 0.35)],
+					"CHOIR_WRAITH": ["BLOOD_SIPHON", Color(0.65, 0.92, 1.0)],
+					"STONE_HANDMAIDEN": ["MIRROR_PENITENT", Color(0.75, 0.82, 0.78)],
+					"CLOT_BRUTE": ["TITHE_COLLECTOR", Color(1.0, 0.55, 0.55)],
+					"PULSE_WORM": ["SPORE_GARDENER", Color(1.0, 0.50, 0.55)],
+					"SEED_EATER": ["TITHE_COLLECTOR", Color(0.65, 1.0, 0.62)],
+					"DISTILLER_ADEPT": ["SPORE_GARDENER", Color(0.88, 0.55, 1.0)]
+				}
+				var mapped_kind := kind_str
+				var tint_override := Color(1, 1, 1)
+				if v2_new_map.has(kind_str):
+					mapped_kind = String(v2_new_map[kind_str][0])
+					tint_override = v2_new_map[kind_str][1]
+				if NewEnemy.Kind.has(mapped_kind):
 					var ne := NewEnemy.new()
-					ne.kind = int(NewEnemy.Kind[String(e["kind"])]) as NewEnemy.Kind
+					ne.kind = int(NewEnemy.Kind[mapped_kind]) as NewEnemy.Kind
+					ne.v2_variant = kind_str if v2_new_map.has(kind_str) else ""
+					ne.max_hp = int(e.get("hp", 44))
 					ne.gold_reward = int(e.get("gold", 22))
 					ne.patrol_distance = float(e.get("patrol", 60))
 					ne.position = pos
+					ne.modulate = tint_override
 					ne.collision_layer = 4
 					ne.collision_mask = 3
 					parent.add_child(ne)
@@ -1018,6 +1284,24 @@ func _spawn_boss(parent: Node2D, bid: String, pos: Vector2) -> void:
 			b.intro_dialogue_id = "boss_warden_intro"
 			b.max_hp = 170
 			b.attack_damage = 16
+		"bridge_keeper":
+			b.villain_id = StorySubBoss.VillainId.BRIDGE_KEEPER
+			b.boss_title = "TOLL-KEEPER HALE"
+			b.intro_dialogue_id = "bridge_keeper_intro"
+			b.max_hp = 140
+			b.attack_damage = 14
+		"hunter_captain":
+			b.villain_id = StorySubBoss.VillainId.HUNTER_CAPTAIN
+			b.boss_title = "HUNTER CAPTAIN VARRO"
+			b.intro_dialogue_id = "hunter_captain_intro"
+			b.max_hp = 210
+			b.attack_damage = 18
+		"root_gardener":
+			b.villain_id = StorySubBoss.VillainId.ROOT_GARDENER
+			b.boss_title = "ROOT GARDENER OSWIN"
+			b.intro_dialogue_id = "gardener_intro"
+			b.max_hp = 340
+			b.attack_damage = 25
 		"vespera":
 			b.villain_id = StorySubBoss.VillainId.LADY_VESPERA
 			b.boss_title = "LADY VESPERA, BLOOD ALCHEMIST"
@@ -1043,9 +1327,12 @@ func _spawn_boss(parent: Node2D, bid: String, pos: Vector2) -> void:
 func _on_boss_defeated(bid: String) -> void:
 	bosses_defeated[bid] = true
 	StoryState.mark_event("boss_" + bid + "_defeated")
-	if bid in ["warden", "vespera", "morvane"]:
+	if bid in ["warden", "vespera", "morvane", "bridge_keeper", "hunter_captain"]:
 		StoryState.add_material("wraith_bone")
 		hud.show_toast("Wraith Bone dropped (Bram can forge with it).")
+	elif bid == "root_gardener":
+		StoryState.add_material("seed_shard")
+		hud.show_toast("Seed Shard dropped! Bram can forge the Pendant Seal.")
 	room_has_live_boss = false
 	for g in current_gates:
 		if is_instance_valid(g):
@@ -1066,6 +1353,12 @@ func _on_boss_defeated(bid: String) -> void:
 		hud.show_toast("BOSS DIKALAHKAN! Gerbang besi terbuka -> lanjut ke kanan!")
 		_refresh_music()
 		match bid:
+			"bridge_keeper":
+				_queue_story_sequence([{"type": "dlg", "id": "bridge_keeper_outro"}])
+			"hunter_captain":
+				_queue_story_sequence([{"type": "dlg", "id": "hunter_captain_outro"}])
+			"root_gardener":
+				_queue_story_sequence([{"type": "dlg", "id": "gardener_outro"}])
 			"warden":
 				StoryState.mark_event("boss_warden_defeated")
 				_queue_story_sequence([

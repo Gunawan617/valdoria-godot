@@ -132,7 +132,7 @@ offset_bottom = 268.0
 theme_override_colors/font_color = Color(0.82, 0.82, 0.92, 0.85)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
 theme_override_font_sizes/font_size = 7
-text = "[A/D] Move  [Space] Jump  [J] Attack  [K] Dash  [H] Potion  [G] Leaf  [E] Interact  [M] Map"
+text = "[A/D] Move  [Space] Jump  [J] Combo/Reflect  [Tab] Sword/Ice  [K] Dash  [L] Sear  [H] Potion  [G] Leaf  [E] Talk"
 horizontal_alignment = 1
 
 [node name="ToastLabel" type="Label" parent="."]

@@ -17,6 +17,8 @@ class_name GameHUD
 @onready var game_over_panel: CenterContainer = $GameOverPanel
 
 var toast_timer: float = 0.0
+var sap_overlay: ColorRect = null
+var pulse_t: float = 0.0
 
 func _ready() -> void:
 	if boss_box:
@@ -31,6 +33,19 @@ func _ready() -> void:
 		StoryState.notes_changed.connect(_on_notes_changed)
 	if not StoryState.inventory_changed.is_connected(_on_story_state_changed):
 		StoryState.inventory_changed.connect(_on_story_state_changed)
+	if not StoryState.hunger_changed.is_connected(_on_hunger_changed):
+		StoryState.hunger_changed.connect(_on_hunger_changed)
+	if not StoryState.pendant_changed.is_connected(_on_pendant_changed):
+		StoryState.pendant_changed.connect(_on_pendant_changed)
+	if hp_bar:
+		sap_overlay = ColorRect.new()
+		sap_overlay.color = Color(0.86, 0.14, 0.22, 0.85)
+		sap_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		sap_overlay.visible = false
+		hp_bar.add_child(sap_overlay)
+	var hint := get_node_or_null("ControlsHint") as Label
+	if hint:
+		hint.text = "[A/D] Move [Space] Jump [J] Attack [Tab] Weapon [K] Dash [L] Sear [V] Lantern [B] Ward [P] Codex"
 
 func bind_player(player: HeroPlayer) -> void:
 	player.hp_changed.connect(_on_hp_changed)
@@ -50,10 +65,23 @@ func _on_hp_changed(cur: int, max_v: int) -> void:
 	if hp_bar:
 		hp_bar.max_value = max_v
 		hp_bar.value = cur
+		_refresh_sap_overlay()
 	if hp_text:
 		hp_text.text = "HP " + str(cur) + " / " + str(max_v)
 	if cur > 0 and game_over_panel and game_over_panel.visible:
 		game_over_panel.visible = false
+
+func _refresh_sap_overlay() -> void:
+	if sap_overlay == null or hp_bar == null:
+		return
+	if StoryState.red_hp <= 0:
+		sap_overlay.visible = false
+		return
+	sap_overlay.visible = true
+	var frac := clampf(float(StoryState.red_hp) / 45.0, 0.04, 0.45)
+	var w := hp_bar.size.x * frac
+	sap_overlay.position = Vector2(hp_bar.size.x - w, 1.0)
+	sap_overlay.size = Vector2(w, maxf(2.0, hp_bar.size.y - 2.0))
 
 func _on_tier_changed(tier: HeroPlayer.GearTier, tier_name: String) -> void:
 	if tier_label:
@@ -75,11 +103,21 @@ func _on_story_state_changed() -> void:
 func _on_notes_changed(_count: int, _total: int) -> void:
 	_update_resource_text(cached_gold, cached_potions)
 
+func _on_hunger_changed(_red: int, _tier: String) -> void:
+	_update_resource_text(cached_gold, cached_potions)
+	_refresh_sap_overlay()
+
+func _on_pendant_changed(_charge: int, _mx: int) -> void:
+	_update_resource_text(cached_gold, cached_potions)
+
 func _update_resource_text(g: int, p: int) -> void:
 	if res_label:
 		var pname := StoryState.get_potion_display_name()
 		var n_str := str(StoryState.get_notes_count()) + "/" + str(StoryState.lore_note_total)
-		res_label.text = "Gold: " + str(g) + "g | " + pname + " [H]: " + str(p) + " | Leaf [G]: " + str(StoryState.leaves) + " | Notes: " + n_str
+		var sap := (" | Sap: %d" % StoryState.red_hp) if StoryState.red_hp > 0 else ""
+		res_label.text = "%dg | %s [H]: %d | Leaf [G]: %d | Pnd: %d%% | Notes: %s%s" % [
+			g, pname, p, StoryState.leaves, StoryState.pendant_charge, n_str, sap
+		]
 
 func set_zone_name(z_name: String) -> void:
 	if zone_label:
@@ -132,3 +170,6 @@ func _process(delta: float) -> void:
 		toast_timer -= delta
 		if toast_timer < 0.6 and toast_label:
 			toast_label.modulate.a = clampf(toast_timer / 0.6, 0.0, 1.0)
+	if sap_overlay and sap_overlay.visible and StoryState.red_hp >= 18:
+		pulse_t += delta * 7.5
+		sap_overlay.color.a = 0.65 + 0.30 * absf(sin(pulse_t))

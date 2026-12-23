@@ -444,7 +444,7 @@ func _on_ending_choice_selected(ch: Dictionary) -> void:
 	if cid == "plant" and not StoryState.can_choose_plant():
 		plant_rejected_once = true
 		ending_phase = "locked_return"
-		var locked_key: String = String(ch.get("locked_cutscene", "ending_plant_locked"))
+		var locked_key: String = StoryState.get_plant_lock_cutscene()
 		beats = cutscenes.get(locked_key, []).duplicate(true)
 		_show_beat(0)
 		return

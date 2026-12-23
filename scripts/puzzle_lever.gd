@@ -9,6 +9,7 @@ signal toggled(puzzle_id: String)
 var puzzle_id: String = ""
 var lever_key: String = ""
 var label_text: String = "Lever"
+var charge_cost: int = 0
 var activated: bool = false
 
 var sprite: Sprite2D
@@ -59,6 +60,10 @@ func _update_visual() -> void:
 
 func _activate(player: HeroPlayer = null) -> void:
 	if activated:
+		return
+	if charge_cost > 0 and not StoryState.spend_pendant_charge(charge_cost):
+		if player:
+			player.emit_signal("status_toast", "Needs %d%% Pendant Charge! (Rest at a Save Altar or read a note)" % charge_cost)
 		return
 	activated = true
 	StoryState.mark_event("lever_" + lever_key)

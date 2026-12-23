@@ -88,11 +88,19 @@ var cheat_buffer: String = ""
 var cheat_reset_timer: float = 0.0
 
 var attack_timer: float = 0.0
+var use_ice_spear: bool = false # [Tab] Dual Weapon Switch (Soul of Darkness: Sword <-> Ice Spear)
+var combo_step: int = 0
+var combo_window: float = 0.0
+var coyote_timer: float = 0.0
+var jump_buffer: float = 0.0
+var sear_cooldown: float = 0.0
 var dash_timer: float = 0.0
 var dash_cooldown: float = 0.0
 var hurt_timer: float = 0.0
 var invuln_timer: float = 0.0
 var slow_timer: float = 0.0
+var ward_timer: float = 0.0
+var ward_ring: Node2D = null
 var drop_through_timer: float = 0.0
 var anim_timer: float = 0.0
 var was_on_floor: bool = true
@@ -176,8 +184,18 @@ func _physics_process(delta: float) -> void:
 
 	if not is_on_floor():
 		velocity.y += gravity * delta
+		coyote_timer = maxf(0.0, coyote_timer - delta)
 	else:
+		coyote_timer = 0.11
 		jumps_remaining = 2 if current_tier == GearTier.GOTHIC_PALADIN else 1
+	if combo_window > 0.0:
+		combo_window -= delta
+		if combo_window <= 0.0:
+			combo_step = 0
+	if jump_buffer > 0.0:
+		jump_buffer -= delta
+	if sear_cooldown > 0.0:
+		sear_cooldown -= delta
 
 	if is_dead:
 		velocity.x = move_toward(velocity.x, 0.0, 20.0)
@@ -218,6 +236,28 @@ func _physics_process(delta: float) -> void:
 
 	if InputMap.has_action("leaf") and Input.is_action_just_pressed("leaf"):
 		use_leaf()
+	if InputMap.has_action("pendant_sear") and Input.is_action_just_pressed("pendant_sear") and sear_cooldown <= 0.0:
+		_cast_pendant_sear()
+	if InputMap.has_action("pendant_lantern") and Input.is_action_just_pressed("pendant_lantern"):
+		_cast_pendant_lantern()
+	if InputMap.has_action("pendant_ward") and Input.is_action_just_pressed("pendant_ward"):
+		_cast_pendant_ward()
+	if InputMap.has_action("teo_whistle") and Input.is_action_just_pressed("teo_whistle"):
+		_cast_teo_whistle()
+	if ward_timer > 0.0:
+		ward_timer -= delta
+		if ward_timer <= 0.0:
+			StoryState.ward_active = false
+			if is_instance_valid(ward_ring):
+				ward_ring.queue_free()
+				ward_ring = null
+		elif is_instance_valid(ward_ring):
+			ward_ring.rotation += delta * 2.5
+			ward_ring.position = Vector2(0, -24)
+	if InputMap.has_action("switch_weapon") and Input.is_action_just_pressed("switch_weapon"):
+		use_ice_spear = not use_ice_spear
+		_play_sfx(sfx_coin, 0.1)
+		emit_signal("status_toast", "WEAPON: ICE SPEAR (Long Thrust + Freeze!)" if use_ice_spear else "WEAPON: SWORD (Fast 3-Hit Combo!)")
 	if riposte_timer > 0.0:
 		riposte_timer -= delta
 	if leaf_pool > 0:
@@ -226,7 +266,7 @@ func _physics_process(delta: float) -> void:
 			leaf_tick = 0.4
 			var step := mini(leaf_pool, 6)
 			leaf_pool -= step
-			var mh: int = TIER_STATS[current_tier]["max_hp"]
+			var mh: int = StoryState.get_effective_max_hp(TIER_STATS[current_tier]["max_hp"])
 			hp = mini(mh, hp + step)
 			emit_signal("hp_changed", hp, mh)
 
@@ -251,16 +291,29 @@ func _physics_process(delta: float) -> void:
 		if dash_timer <= 0.0:
 			is_backdashing = false
 			if StoryState.has_skill("riposte"):
-				riposte_timer = 0.7
+				riposte_timer = 0.7 + (0.15 if StoryState.has_perk("Hobb") else 0.0)
 	elif is_attacking:
 		attack_timer -= delta
-		velocity.x = move_toward(velocity.x, 0.0, 18.0)
-		_check_attack_hits()
-		if attack_timer <= 0.0:
+		# Allow full Castlevania air-control while slashing & instant Dash-Cancel!
+		if Input.is_action_just_pressed("backdash") and dash_cooldown <= 0.0:
 			is_attacking = false
 			riposte_active = false
 			if attack_area:
 				attack_area.monitoring = false
+			_start_backdash()
+		else:
+			if not is_on_floor():
+				var air_dir := Input.get_axis("move_left", "move_right")
+				if absf(air_dir) > 0.1:
+					velocity.x = move_toward(velocity.x, air_dir * stats["speed"], 520.0 * delta)
+			else:
+				velocity.x = move_toward(velocity.x, 0.0, 18.0)
+			_check_attack_hits()
+			if attack_timer <= 0.0:
+				is_attacking = false
+				riposte_active = false
+				if attack_area:
+					attack_area.monitoring = false
 	elif hurt_timer > 0.0:
 		velocity.x = move_toward(velocity.x, 0.0, 8.0)
 	else:
@@ -275,6 +328,9 @@ func _physics_process(delta: float) -> void:
 			if dir != 0:
 				facing_dir = signi(int(dir))
 
+		if Input.is_action_just_pressed("jump"):
+			jump_buffer = 0.11
+
 		if Input.is_action_just_pressed("backdash") and dash_cooldown <= 0.0:
 			_start_backdash()
 		elif Input.is_action_just_pressed("jump") and is_crouching and is_on_floor():
@@ -283,9 +339,15 @@ func _physics_process(delta: float) -> void:
 			drop_through_timer = 0.20
 			position.y += 2.0
 			is_crouching = false
-		elif Input.is_action_just_pressed("jump") and jumps_remaining > 0:
+			jump_buffer = 0.0
+		elif jump_buffer > 0.0 and (coyote_timer > 0.0 or jumps_remaining > 0):
 			velocity.y = stats["jump_velocity"]
-			jumps_remaining -= 1
+			if coyote_timer <= 0.0:
+				jumps_remaining = maxi(0, jumps_remaining - 1)
+			else:
+				jumps_remaining = maxi(0, jumps_remaining - 1)
+			coyote_timer = 0.0
+			jump_buffer = 0.0
 			is_crouching = false
 			_play_sfx(sfx_jump)
 		elif Input.is_action_just_pressed("attack"):
@@ -298,70 +360,229 @@ func _start_backdash() -> void:
 	is_backdashing = true
 	is_crouching = false
 	var longer := StoryState.has_skill("long_backdash")
+	var tarun_bonus := 0.08 if StoryState.has_perk("Tarun") else 0.0
 	dash_timer = 0.32 if longer else 0.20
 	dash_cooldown = 0.50
-	invuln_timer = maxf(invuln_timer, 0.5 if longer else 0.24)
+	invuln_timer = maxf(invuln_timer, (0.5 if longer else 0.24) + tarun_bonus)
 	_play_sfx(sfx_dash)
 	_spawn_afterimage()
 
 func _start_attack() -> void:
 	is_attacking = true
 	is_crouching = false
-	attack_timer = 0.26
+	combo_step = (combo_step % 3) + 1 if combo_window > 0.0 else 1
+	combo_window = 0.45
+	attack_timer = 0.28 if combo_step == 3 else 0.22
 	hit_targets_this_swing.clear()
-	_play_sfx(sfx_slash)
+	_play_sfx(sfx_slash, 0.08 + combo_step * 0.03)
 	if riposte_timer > 0.0 and StoryState.has_skill("riposte"):
 		riposte_active = true
 		riposte_timer = 0.0
-		velocity.x = facing_dir * 220.0
+		velocity.x = facing_dir * 230.0
 		emit_signal("status_toast", "RIPOSTE!")
 	else:
 		riposte_active = false
+		# Forward step momentum on combo swings (only on ground so air-slashes keep full jump control!)
+		if is_on_floor():
+			velocity.x = facing_dir * (115.0 if combo_step == 3 else 68.0)
 
 	if attack_area:
-		attack_area.position.x = facing_dir * (TIER_STATS[current_tier]["attack_range"] * 0.55)
+		var reach_mult := 1.65 if use_ice_spear else (1.25 if combo_step == 3 else 1.0)
+		attack_area.position.x = facing_dir * (TIER_STATS[current_tier]["attack_range"] * 0.55 * reach_mult)
 		attack_area.monitoring = true
 
-	# Spawn Slash Crescent VFX (perak untuk Tier 1-2, emas suci untuk Tier 3!)
+	# Dual-Weapon VFX: Sword 3-Hit Combo OR Ice Spear long piercing thrust!
 	var slash := VfxOneShot.new()
 	slash.texture = vfx_tex
 	slash.hframes = 6
 	slash.vframes = 3
-	slash.frame_coords = Vector2i(1 if current_tier == GearTier.GOTHIC_PALADIN else 0, 1)
+	slash.frame_coords = Vector2i(1 if (current_tier == GearTier.GOTHIC_PALADIN or combo_step == 3) else 0, 1)
 	slash.flip_h = facing_dir < 0
-	slash.scale = Vector2(0.24, 0.24) if current_tier == GearTier.GOTHIC_PALADIN else Vector2(0.18, 0.18)
-	slash.global_position = global_position + Vector2(facing_dir * 26.0, -24.0)
-	slash.lifetime = 0.18
+	slash.flip_v = (combo_step == 2 and not use_ice_spear)
+	var base_sc := 0.24 if current_tier == GearTier.GOTHIC_PALADIN else 0.18
+	if use_ice_spear:
+		slash.scale = Vector2(base_sc * 1.55, base_sc * 0.65)
+		slash.modulate = Color(0.45, 0.95, 1.45)
+		slash.global_position = global_position + Vector2(facing_dir * 38.0, -24.0)
+		slash.lifetime = 0.18
+	else:
+		var sc := base_sc * (1.35 if combo_step == 3 else (1.12 if combo_step == 2 else 1.0))
+		slash.scale = Vector2(sc, sc)
+		if combo_step == 3:
+			slash.modulate = Color(1.25, 0.85, 0.45)
+		elif combo_step == 2:
+			slash.modulate = Color(0.95, 1.1, 1.25)
+		slash.global_position = global_position + Vector2(facing_dir * (30.0 if combo_step == 3 else 25.0), -24.0)
+		slash.lifetime = 0.20 if combo_step == 3 else 0.16
 	get_parent().add_child(slash)
+
+func _trigger_hitstop(duration: float = 0.036) -> void:
+	if Engine.time_scale < 0.5:
+		return
+	Engine.time_scale = 0.12
+	get_tree().create_timer(duration, true, false, true).timeout.connect(func():
+		Engine.time_scale = 1.0
+	)
+
+func _cast_pendant_sear() -> void:
+	if not StoryState.spend_pendant_charge(25):
+		emit_signal("status_toast", "Pendant Sear needs 25% Charge! (Rest at Save Altar or collect notes)")
+		return
+	sear_cooldown = 0.75
+	_play_sfx(sfx_upgrade, 0.08)
+	emit_signal("camera_shake_requested", 6.5)
+	emit_signal("status_toast", "PENDANT SEAR! Root-burn shockwave!")
+
+	# Expanding emerald-gold shockwave particles
+	var burst := CPUParticles2D.new()
+	burst.global_position = global_position + Vector2(0, -24)
+	burst.one_shot = true
+	burst.explosiveness = 0.92
+	burst.amount = 32
+	burst.lifetime = 0.42
+	burst.spread = 180.0
+	burst.initial_velocity_min = 90.0
+	burst.initial_velocity_max = 185.0
+	burst.gravity = Vector2.ZERO
+	burst.scale_amount_min = 2.0
+	burst.scale_amount_max = 4.5
+	burst.color = Color(0.45, 1.0, 0.68, 0.92)
+	get_parent().add_child(burst)
+	burst.emitting = true
+	get_tree().create_timer(0.5).timeout.connect(burst.queue_free)
+
+	var q := PhysicsShapeQueryParameters2D.new()
+	var s := CircleShape2D.new()
+	s.radius = 115.0
+	q.shape = s
+	q.transform = Transform2D(0.0, global_position + Vector2(0, -22))
+	q.collision_mask = 5
+	q.collide_with_bodies = true
+	q.collide_with_areas = true
+	var dmg: int = int(TIER_STATS[current_tier]["damage"] * 2.2 * StoryState.get_damage_multiplier()) * (3 if cheat_god_mode else 1)
+	var hit_any := false
+	for r in get_world_2d().direct_space_state.intersect_shape(q, 24):
+		var obj = r.collider
+		if obj != self and obj != attack_area:
+			if obj.has_method("apply_sear_impact"):
+				obj.apply_sear_impact()
+			if obj.has_method("take_damage"):
+				obj.take_damage(dmg, facing_dir)
+				_spawn_hit_spark(obj.global_position + Vector2(0, -20))
+				hit_any = true
+	if hit_any:
+		_trigger_hitstop(0.05)
+
+func _cast_pendant_lantern() -> void:
+	if not StoryState.spend_pendant_charge(25):
+		emit_signal("status_toast", "Pendant Lantern needs 25% Charge!")
+		return
+	_play_sfx(sfx_upgrade, 0.14)
+	emit_signal("status_toast", "PENDANT LANTERN! Truth & hidden seams revealed!")
+	var pulse := CPUParticles2D.new()
+	pulse.global_position = global_position + Vector2(0, -26)
+	pulse.one_shot = true
+	pulse.explosiveness = 0.9
+	pulse.amount = 24
+	pulse.lifetime = 0.55
+	pulse.spread = 180.0
+	pulse.initial_velocity_min = 45.0
+	pulse.initial_velocity_max = 120.0
+	pulse.gravity = Vector2.ZERO
+	pulse.color = Color(1.0, 0.92, 0.52, 0.9)
+	get_parent().add_child(pulse)
+	pulse.emitting = true
+	get_tree().create_timer(0.6).timeout.connect(pulse.queue_free)
+	for node in get_tree().get_nodes_in_group("secret_walls"):
+		if is_instance_valid(node) and node is Node2D and (node as Node2D).global_position.distance_to(global_position) < 260.0:
+			var tw := (node as Node2D).create_tween()
+			tw.tween_property(node, "modulate", Color(1.6, 1.35, 0.55, 1.0), 0.25)
+			tw.tween_property(node, "modulate", Color(1.0, 1.0, 1.0, 1.0), 0.45)
+	for e in get_tree().get_nodes_in_group("lantern_reactive"):
+		if is_instance_valid(e) and e.has_method("on_lantern_revealed"):
+			e.on_lantern_revealed()
+
+func _cast_pendant_ward() -> void:
+	if StoryState.ward_active:
+		emit_signal("status_toast", "Pendant Ward is already active!")
+		return
+	if not StoryState.spend_pendant_charge(50):
+		emit_signal("status_toast", "Pendant Ward needs 50% Charge!")
+		return
+	StoryState.ward_active = true
+	ward_timer = 10.0
+	_play_sfx(sfx_upgrade, 0.0)
+	emit_signal("status_toast", "PENDANT WARD! Next hit absorbed & reflected!")
+	if is_instance_valid(ward_ring):
+		ward_ring.queue_free()
+	ward_ring = Sprite2D.new()
+	ward_ring.texture = vfx_tex
+	ward_ring.hframes = 6
+	ward_ring.vframes = 3
+	ward_ring.frame_coords = Vector2i(1, 2)
+	ward_ring.position = Vector2(0, -24)
+	ward_ring.scale = Vector2(0.28, 0.28)
+	ward_ring.modulate = Color(0.55, 1.25, 0.85, 0.58)
+	add_child(ward_ring)
+
+func _cast_teo_whistle() -> void:
+	if not StoryState.has_perk("Teo"):
+		emit_signal("status_toast", "Unlock Teo's Whistle by submitting all 7 Name Notes to Elara.")
+		return
+	if StoryState.teo_whistle_used_room:
+		emit_signal("status_toast", "Teo's Whistle already echoed in this room.")
+		return
+	StoryState.teo_whistle_used_room = true
+	_play_sfx(sfx_upgrade, 0.25)
+	emit_signal("status_toast", "TEO'S WHISTLE! The cocoon song staggers foes!")
+	emit_signal("camera_shake_requested", 5.0)
+	for b in get_tree().get_nodes_in_group("boss"):
+		if is_instance_valid(b) and b.has_method("force_whistle_stagger"):
+			b.force_whistle_stagger(2.2)
+	for n in get_parent().get_children():
+		if n != self and n.has_method("force_whistle_stagger"):
+			n.force_whistle_stagger(2.0)
 
 func _check_attack_hits() -> void:
 	if not attack_area:
 		return
-	var dmg: int = TIER_STATS[current_tier]["damage"] * (3 if cheat_god_mode else 1) * (2 if riposte_active else 1)
+	var combo_mult := 1.55 if combo_step == 3 else (1.15 if combo_step == 2 else 1.0)
+	var dmg: int = int(TIER_STATS[current_tier]["damage"] * combo_mult * StoryState.get_damage_multiplier()) * (3 if cheat_god_mode else 1) * (2 if riposte_active else 1)
+	var hit_heavy := false
 	for body in attack_area.get_overlapping_bodies():
 		if body != self and body not in hit_targets_this_swing and body.has_method("take_damage"):
 			hit_targets_this_swing.append(body)
 			body.take_damage(dmg, facing_dir)
+			if use_ice_spear and body.has_method("apply_freeze"):
+				body.apply_freeze(2.2)
 			_spawn_hit_spark(body.global_position + Vector2(0, -24))
 			_play_sfx(sfx_hit)
-			emit_signal("camera_shake_requested", 3.5)
+			emit_signal("camera_shake_requested", 5.5 if combo_step == 3 else 3.2)
+			hit_heavy = true
 	for area in attack_area.get_overlapping_areas():
 		if area != attack_area and area not in hit_targets_this_swing and area.has_method("take_damage"):
 			hit_targets_this_swing.append(area)
 			area.take_damage(dmg, facing_dir)
 			_spawn_hit_spark(area.global_position + Vector2(0, -16))
 			_play_sfx(sfx_hit)
+			hit_heavy = true
+	if hit_heavy:
+		_trigger_hitstop(0.045 if combo_step == 3 else 0.03)
 
 func use_leaf() -> void:
-	var mh: int = TIER_STATS[current_tier]["max_hp"]
-	if hp >= mh and slow_timer <= 0.0:
+	var mh: int = StoryState.get_effective_max_hp(TIER_STATS[current_tier]["max_hp"])
+	if hp >= mh and slow_timer <= 0.0 and StoryState.withdrawal_rooms <= 0:
 		return
 	if not StoryState.use_leaf():
 		emit_signal("status_toast", "No Antidote Leaves. Find them in the castle.")
 		return
 	leaf_pool += int(mh * 0.35)
 	slow_timer = 0.0
-	emit_signal("status_toast", "Antidote Leaf: slow healing, clears roots. No sap drunk.")
+	if StoryState.has_perk("Ruma") and StoryState.withdrawal_rooms > 0:
+		StoryState.withdrawal_rooms = 0
+		emit_signal("status_toast", "Ruma's Salve: Withdrawal cleared! Slow healing, no sap.")
+	else:
+		emit_signal("status_toast", "Antidote Leaf: slow healing, clears roots. No sap drunk.")
 
 func _plunge_impact() -> void:
 	is_plunging = false
@@ -506,13 +727,14 @@ func apply_tier(new_tier: GearTier, heal_full: bool = false) -> void:
 	var upgraded := int(new_tier) > int(current_tier)
 	current_tier = new_tier
 	var stats: Dictionary = TIER_STATS[current_tier]
-	if heal_full or hp > stats["max_hp"]:
-		hp = stats["max_hp"]
+	var eff_max := StoryState.get_effective_max_hp(stats["max_hp"])
+	if heal_full or hp > eff_max:
+		hp = eff_max
 	if upgraded:
 		_play_sfx(sfx_upgrade, 0.0)
 		emit_signal("status_toast", "UPGRADE! " + stats["name"] + " (" + stats["weapon"] + ")")
 	emit_signal("tier_changed", current_tier, stats["name"])
-	emit_signal("hp_changed", hp, stats["max_hp"])
+	emit_signal("hp_changed", hp, eff_max)
 
 func cycle_tier() -> void:
 	var next_val := (int(current_tier) + 1) % 3
@@ -533,7 +755,8 @@ func try_forge_upgrade() -> bool:
 		return false
 
 func add_gold(amount: int) -> void:
-	gold += amount
+	var bonus := int(round(amount * 1.15)) if StoryState.has_perk("Pip") else amount
+	gold += bonus
 	_play_sfx(sfx_coin)
 	emit_signal("gold_changed", gold)
 
@@ -543,38 +766,73 @@ func add_potion(amount: int = 1) -> void:
 	emit_signal("potions_changed", potions)
 
 func heal_hp(amount: int) -> void:
-	var max_hp: int = TIER_STATS[current_tier]["max_hp"]
+	var max_hp: int = StoryState.get_effective_max_hp(TIER_STATS[current_tier]["max_hp"])
 	hp = mini(max_hp, hp + amount)
 	_play_sfx(sfx_coin)
 	emit_signal("hp_changed", hp, max_hp)
 
 func use_potion() -> void:
-	var max_hp: int = TIER_STATS[current_tier]["max_hp"]
+	var max_hp: int = StoryState.get_effective_max_hp(TIER_STATS[current_tier]["max_hp"])
 	if potions <= 0:
-		emit_signal("status_toast", StoryState.get_potion_display_name() + " habis! Kunjungi Elara atau Vex.")
+		emit_signal("status_toast", StoryState.get_potion_display_name() + " empty! Visit Elara or Vex.")
 		return
 	if hp >= max_hp:
 		return
 	potions -= 1
 	var drunk_name := StoryState.record_potion_drunk()
+	max_hp = StoryState.get_effective_max_hp(TIER_STATS[current_tier]["max_hp"])
 	emit_signal("potions_changed", potions)
 	heal_hp(int(max_hp * 0.55))
 	if StoryState.potion_revealed:
-		emit_signal("status_toast", "Meminum " + drunk_name + "... HP pulih.")
+		emit_signal("status_toast", "Drank " + drunk_name + "... (+3 Sap Hunger, -20 Charge)")
 	else:
-		emit_signal("status_toast", "Minum " + drunk_name + "! HP pulih.")
+		emit_signal("status_toast", "Drank " + drunk_name + "! (Sap Hunger: " + StoryState.get_hunger_tier() + ")")
 
 func apply_root_snare(duration: float) -> void:
 	if cheat_god_mode:
 		return
-	slow_timer = maxf(slow_timer, duration)
+	if StoryState.pendant_charge >= 50:
+		return # Pendant passive: roots ignore Kael while charge >= 50%
+	var eff := duration * (0.65 if StoryState.has_perk("Nara") else 1.0)
+	slow_timer = maxf(slow_timer, eff)
 	emit_signal("status_toast", "Terjerat Akar! Gunakan Backdash [K/Shift]!")
 
 func take_damage(raw_damage: int, knockback_dir: int = 0) -> void:
 	if is_dead or invuln_timer > 0.0 or cheat_god_mode:
 		return
+	if StoryState.ward_active:
+		StoryState.ward_active = false
+		ward_timer = 0.0
+		if is_instance_valid(ward_ring):
+			ward_ring.queue_free()
+			ward_ring = null
+		invuln_timer = 0.85
+		_play_sfx(sfx_upgrade, 0.1)
+		emit_signal("camera_shake_requested", 7.0)
+		emit_signal("status_toast", "PENDANT WARD ABSORBED & COUNTERED!")
+		var shock_dmg: int = maxi(20, int(TIER_STATS[current_tier]["damage"] * 1.6))
+		var q := PhysicsShapeQueryParameters2D.new()
+		var s := CircleShape2D.new()
+		s.radius = 120.0
+		q.shape = s
+		q.transform = Transform2D(0.0, global_position + Vector2(0, -24))
+		q.collision_mask = 4
+		q.collide_with_bodies = true
+		for r in get_world_2d().direct_space_state.intersect_shape(q, 16):
+			if r.collider != self and r.collider.has_method("take_damage"):
+				r.collider.take_damage(shock_dmg, facing_dir)
+		return
 	var def: int = TIER_STATS[current_tier]["defense"]
 	var final_dmg := maxi(1, raw_damage - def)
+	if StoryState.has_perk("Senna"):
+		final_dmg = maxi(1, int(final_dmg * 0.92))
+	if hp - final_dmg <= 0 and StoryState.has_perk("Galen") and not StoryState.galen_used_this_room:
+		StoryState.galen_used_this_room = true
+		hp = 1
+		invuln_timer = 1.2
+		emit_signal("status_toast", "Galen's Stubbornness: Survived at 1 HP!")
+		emit_signal("hp_changed", hp, StoryState.get_effective_max_hp(TIER_STATS[current_tier]["max_hp"]))
+		return
 	hp = maxi(0, hp - final_dmg)
 	hurt_timer = 0.25
 	invuln_timer = 0.90
@@ -583,7 +841,7 @@ func take_damage(raw_damage: int, knockback_dir: int = 0) -> void:
 	velocity.y = -140.0
 	_play_sfx(sfx_hurt)
 	emit_signal("camera_shake_requested", 6.0)
-	emit_signal("hp_changed", hp, TIER_STATS[current_tier]["max_hp"])
+	emit_signal("hp_changed", hp, StoryState.get_effective_max_hp(TIER_STATS[current_tier]["max_hp"]))
 	if hp <= 0:
 		is_dead = true
 		emit_signal("player_died")

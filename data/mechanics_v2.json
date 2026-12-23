@@ -1,0 +1,811 @@
+{
+  "version": 2,
+  "design_pillars": [
+    "Every mechanic is a different face of the same theme: Kael survives on other people's lives, and everything he takes has a visible price.",
+    "Teach by doing: each zone introduces ONE verb in a safe space, tests it on elites, and a boss then examines it. NPCs only give vague hints, never the solution.",
+    "Bosses build on each other: the technique that beats boss N is a required ingredient of boss N+1.",
+    "Choices change numbers and doors, not just epilogue text."
+  ],
+  "assumptions": {
+    "note": "I did not have your combat code, so absolute numbers are expressed as percentages or formulas. Replace base values with yours.",
+    "base_max_hp": 100,
+    "base_potion_heal": 35,
+    "reference_dps_by_zone": {
+      "prologue": 8,
+      "jaws": 12,
+      "throat": 16,
+      "stomach": 20,
+      "veins": 24,
+      "heart": 30,
+      "belly": 38
+    },
+    "boss_hp_formula": "boss.hp = target_duration_s * reference_dps_by_zone[zone] * hit_uptime (0.6 default)"
+  },
+  "sap_hunger": {
+    "summary": "Every red potion drunk adds a permanent red segment to the HP bar. Red segments cannot be healed and reduce effective max HP, but while red is present Kael hits harder. Survival gets cheaper and the cost gets visible.",
+    "counters": {
+      "potions_drunk": "Lifetime count. Drives endings and never decreases. Unchanged from your original design.",
+      "red_hp": "Current red segment size (HP points). Can go down by atonement, purge or the Hollow event."
+    },
+    "on_drink_potion": {
+      "heal": 35,
+      "red_hp_gain": 3,
+      "pendant_charge_delta": -20,
+      "hud_flash": "pendant glows dim for 0.5s, seed 'recoils'",
+      "after_reveal_extra": "Show the name of the draught ('Dorin's Draught') in a toast for 1.2s and tick it into the Debt List"
+    },
+    "effective_max_hp": "base_max_hp - red_hp",
+    "tiers": [
+      {
+        "red_hp_min": 0,
+        "name": "Clean",
+        "effects": {}
+      },
+      {
+        "red_hp_min": 9,
+        "name": "Tasted",
+        "effects": {
+          "damage_mult": 1.08,
+          "antidote_leaf_heal_mult": 0.8
+        }
+      },
+      {
+        "red_hp_min": 18,
+        "name": "Gorged",
+        "effects": {
+          "damage_mult": 1.15,
+          "antidote_leaf_heal_mult": 0.6,
+          "enemy_kin_aggro_range_mult": 1.2,
+          "save_point_heal_cap_pct": 85
+        }
+      },
+      {
+        "red_hp_min": 30,
+        "name": "Hollow",
+        "effects": {
+          "damage_mult": 1.22,
+          "antidote_leaf_heal_mult": 0.4,
+          "save_point_heal_cap_pct": 70,
+          "queen_voice_muted": true,
+          "plant_locked": true
+        }
+      }
+    ],
+    "plant_lock_rule": "potions_drunk >= potion_threshold (10). red_hp tiers are the felt cost; the lock is the narrative cost. 10 potions = 30 red = Hollow, so they line up on purpose.",
+    "purge": {
+      "trigger": "choice_hunger option 1 (potions_purged)",
+      "remove": "All carried red potions are destroyed",
+      "withdrawal": {
+        "duration_rooms": 3,
+        "effects": {
+          "damage_mult": 0.85,
+          "max_hp_flat": -10
+        }
+      },
+      "after_withdrawal": "red_hp is reset to 0. Kael is 'Clean' again, but without his emergency heal.",
+      "pendant_charge_bonus": 25,
+      "boss_effect": "Vespera boss+ fights: no red potion drops from enemies for the rest of the game. Antidote Leaf drop rate +50% so Kael is not soft-locked."
+    },
+    "keep_choice": {
+      "trigger": "choice_hunger option 2 (potions_kept)",
+      "effect": "Potions keep working. Gift Bottles from Vespera arrive in later rooms ('Hihi, for the road, sweet boy'). Vex's price rises by 15% per potion bought (hunger pricing).",
+      "narrative_hook": "Drinking after the reveal calls the donor's name aloud. Kael says it. It is never silent."
+    },
+    "atonement": {
+      "source": "Elara's Book of Names",
+      "rule": "Every name submitted removes 2 red_hp (14 names = up to 28). Submitting never lowers potions_drunk.",
+      "limits": "Needs Elara forgiven (see elara_confession). If the player refuses her, atonement is locked."
+    },
+    "vex_pricing": {
+      "base_potion_price": 40,
+      "price_mult_formula": "1 + 0.05 * potions_drunk",
+      "after_vex_confession_act3": "He stops selling red; offers maps and antidote leaves at cost."
+    },
+    "hud": {
+      "bar_segments": "Green HP, red segment grows from the right end. Red pulses at the heartbeat tempo when Gorged.",
+      "potion_icon": "Before reveal: 'Healing Potion'. After boss_vespera_outro: '{name}'s Draught' picks the next unused name from names_pool, in order of the lore notes found.",
+      "debt_list": "Pause menu page. Each drunk draught is a line: name + room where drunk."
+    }
+  },
+  "pendant_charge": {
+    "summary": "A 0-100 meter. It fills by helping people and reading names, drains by drinking red, and powers three abilities. Moral choices become power.",
+    "gain": [
+      {
+        "event": "rescue_neighbor",
+        "amount": 15
+      },
+      {
+        "event": "read_lore_note_with_names",
+        "amount": 10
+      },
+      {
+        "event": "submit_names_to_elara",
+        "amount": 5,
+        "per": "name"
+      },
+      {
+        "event": "perfect_riposte",
+        "amount": 4
+      },
+      {
+        "event": "free_captive",
+        "amount": 20
+      },
+      {
+        "event": "touch_cocoon",
+        "amount": 10,
+        "once_per_cocoon": true
+      },
+      {
+        "event": "purge_potions",
+        "amount": 25
+      },
+      {
+        "event": "rest_at_save",
+        "amount": 10,
+        "cap": 40
+      }
+    ],
+    "drain": [
+      {
+        "event": "drink_red_potion",
+        "amount": -20
+      },
+      {
+        "event": "kill_spared_or_surrendered_enemy",
+        "amount": -10
+      },
+      {
+        "event": "take_hit_while_pendant_ward_active",
+        "amount": -5
+      }
+    ],
+    "abilities": [
+      {
+        "id": "sear",
+        "cost": 25,
+        "input": "hold Attack + Interact",
+        "effect": "Roots 'kin' enemies (kin:true) within 6 tiles are staggered 1.5s and lose shields; root bridges in the world retract for 4s.",
+        "unlock": "pendant_lesson (gallery_wing)"
+      },
+      {
+        "id": "lantern",
+        "cost": 25,
+        "input": "Interact on pendant gates",
+        "effect": "Opens pendant_gate objects (queens_dressing_room), reveals hidden walls and the true name on Gift Bottles.",
+        "unlock": "pendant_lesson"
+      },
+      {
+        "id": "ward",
+        "cost": 50,
+        "input": "Block + Interact",
+        "effect": "Absorbs the next hit entirely and releases a shock that deals 20% of the damage absorbed to nearby enemies.",
+        "unlock": "after boss morvane (pendant_after_morvane)"
+      }
+    ],
+    "passive": "While charge >= 50, roots (not kin enemies) ignore Kael on the field: environmental root hazards do not trigger. At 0 charge the pendant is 'cold': roots chase him again.",
+    "malgoth_phase2": "Charge converts to a damage shield for the phase 2 'bargain'. See bosses.malgoth."
+  },
+  "names": {
+    "summary": "Each name submitted to Elara unlocks a tiny perk. Collecting names is a build, not only an ending requirement.",
+    "total_names": 14,
+    "perks": {
+      "Dorin": {
+        "from": "note_tax_ledger",
+        "perk": "Warm Bread: save points heal +10% more."
+      },
+      "Senna": {
+        "from": "note_tax_ledger",
+        "perk": "Mending: armour durability / hit stagger resist +8%."
+      },
+      "Tarun": {
+        "from": "note_warden_oath",
+        "perk": "Tarun's Step: backdash has +1 frame of invulnerability."
+      },
+      "Hesti": {
+        "from": "note_warden_oath",
+        "perk": "Hesti's Eye: weak points on bosses show a faint glint."
+      },
+      "Galen": {
+        "from": "note_crypt_recipe",
+        "perk": "Stubborn: after a killing blow, survive once per room at 1 HP."
+      },
+      "Ruma": {
+        "from": "note_crypt_recipe",
+        "perk": "Ruma's Salve: antidote leaves also clear Withdrawal."
+      },
+      "Pip": {
+        "from": "note_vespera_journal",
+        "perk": "Pip's Luck: +10% gold and pickups glint from further."
+      },
+      "Hobb": {
+        "from": "note_vespera_journal",
+        "perk": "Hobb's Hands: riposte window +0.04s."
+      },
+      "Nara": {
+        "from": "note_gallery_ladies",
+        "perk": "Nara's Veil: Medusa Head / Choir Wraith effects shortened 30%."
+      },
+      "Salma": {
+        "from": "note_gallery_ladies",
+        "perk": "Salma's Thread: pendant charge from rest +5."
+      },
+      "Bima": {
+        "from": "note_morvane_orders",
+        "perk": "Bima's Ledger: show enemy next-attack icon over elites."
+      },
+      "Orin": {
+        "from": "note_morvane_orders",
+        "perk": "Orin's Debt: Morvane-style hit-counters pause 1s after a riposte."
+      },
+      "Margit": {
+        "from": "note_malgoth_diary",
+        "perk": "Margit's Tune: Lira's hum cue appears in the HUD for 3 beats before cocoon puzzles."
+      },
+      "Teo": {
+        "from": "note_malgoth_diary",
+        "perk": "Teo's Whistle: once per boss, a free full-stagger of any enemy (a call from the cocoons)."
+      }
+    },
+    "submit_rule": "Names are submitted in pairs per note at Elara. Each pair also removes red_hp via atonement.",
+    "hidden_ending_rule_fix": "Old rule said 'names submitted == 7' but 14 names exist. New rule: all 7 NAME notes submitted (= all 14 names), potions_drunk <= 3, and elara_forgiven. Bonus: the Queen reads the 14 names in HARVEST I, matching the existing cutscene."
+  },
+  "combat": {
+    "backdash": {
+      "key": "K / Shift",
+      "iframes_frames": 10,
+      "cooldown_s": 0.5,
+      "taught_in": "camp (aldric_intro)",
+      "tested_in": [
+        "gatehouse",
+        "bridge_keeper",
+        "warden"
+      ]
+    },
+    "root_break": {
+      "description": "Root nodes (bark nodes, lashers' bases) can be destroyed by any hit. Breaking them opens gates and removes shields from kin enemies.",
+      "taught_in": "gatehouse (gatehouse_roots puzzle: 2 root nodes)",
+      "tested_in": [
+        "warden (gate roots)",
+        "root_gardener (growing nodes)",
+        "malgoth (root nodes heal him)"
+      ]
+    },
+    "riposte": {
+      "key": "Block just before a WHITE flash",
+      "window_s": 0.18,
+      "reward": "Counter-hit for 2x damage + 15% stagger + 4 pendant charge",
+      "white_flash": "Parry-able attacks flash white 0.3s before landing",
+      "red_flash": "Unblockable attacks flash red. Use backdash. (Colour-coded so the lesson is readable without dialogue.)",
+      "taught_in": "warden_vigil (Aldric's riposte dummy: 3 perfect parries opens vigil_gate)",
+      "tested_in": [
+        "hunter_captain",
+        "vespera (reflect vials)",
+        "morvane (debt counter)",
+        "malgoth"
+      ],
+      "perfect_riposte_counter": "perfect_riposte_count (feeds an optional achievement and the pendant)"
+    },
+    "debt_marker": {
+      "used_by": [
+        "hunter_captain",
+        "morvane"
+      ],
+      "description": "A ledger tally over Kael's head. Each hit received adds a mark; at 3 marks a guillotine falls (heavy damage). A riposte removes ALL marks and adds 'interest' damage to the boss for each removed mark."
+    },
+    "stagger": {
+      "base_threshold": 100,
+      "decay_per_s": 20,
+      "break_effect": "Enemy is stunned 1.5s, takes +50% damage"
+    }
+  },
+  "teaching_ladder": [
+    {
+      "zone": "prologue",
+      "teaches": "Run, jump, mound-slide, creeping fire",
+      "tests": "Pure escape. 10 enemies total, no gold grinding.",
+      "mechanic": "creeping_fire: advances 1.1 tiles/s from the left. Stopping to save Mina advances it by 4 tiles. Mina's cost is real."
+    },
+    {
+      "zone": "jaws",
+      "teaches": "backdash (camp), root_break (gatehouse), elite duel (bridge)",
+      "tests": "bridge_keeper (mini), warden (boss)"
+    },
+    {
+      "zone": "throat",
+      "teaches": "Reading flash colours, Order enemies (crossbow, beak hunters)",
+      "tests": "hunter_captain (mini): first red/white flash fight"
+    },
+    {
+      "zone": "stomach",
+      "teaches": "Target priority (vat_hall puzzle), potion reveal clues",
+      "tests": "vespera (boss): vats + reflected vials"
+    },
+    {
+      "zone": "veins",
+      "teaches": "Momentum movement: currents, moving platforms, chase pacing",
+      "tests": "Two chase rooms (no boss), vex_trapped_choice"
+    },
+    {
+      "zone": "heart",
+      "teaches": "Pendant Sear / Lantern, mirror duels",
+      "tests": "morvane (boss): debt marker + Ward"
+    },
+    {
+      "zone": "belly",
+      "teaches": "Kin enemies and seed-eaters, hunger shortcuts",
+      "tests": "root_gardener (mini) then malgoth (final exam of every verb)"
+    }
+  ],
+  "enemy_roster": {
+    "note": "Existing kinds are unchanged. New kinds listed here are placed in rooms_v2.json. HP values in rooms are already scaled per zone.",
+    "new_kinds": {
+      "BARK_SENTRY": {
+        "intro": "jaws",
+        "behavior": "Slow shield-bash; shield blocks front. Sear or a backdash-around breaks it.",
+        "kin": true
+      },
+      "ROOT_LASHER": {
+        "intro": "jaws",
+        "behavior": "Stationary base. Lashes the ground in a line (red flash). Breaks if its node is hit.",
+        "kin": true
+      },
+      "HUNTER_BEAK": {
+        "intro": "throat",
+        "behavior": "Fast lunge with a WHITE flash. Teaches riposte timing before the captain."
+      },
+      "ORDER_CROSSBOW": {
+        "intro": "throat",
+        "behavior": "Fires a bolt in a line; telegraph laser. Bolt can be riposted back."
+      },
+      "VAT_LEECH": {
+        "intro": "stomach",
+        "behavior": "Latches on, drains 1 HP/s as red. Shake off with backdash. Directly teaches hunger."
+      },
+      "BOTTLE_WRAITH": {
+        "intro": "stomach",
+        "behavior": "Throws red vials; vials can be reflected with riposte onto enemies or vats."
+      },
+      "DISTILLER_ADEPT": {
+        "intro": "stomach",
+        "behavior": "Elite caster. Spawns vats and drinks from them. Kill order matters."
+      },
+      "PULSE_WORM": {
+        "intro": "veins",
+        "behavior": "Moves on the heartbeat tempo (1 beat = 0.8s). Safe windows between beats."
+      },
+      "PLATELET_SWARM": {
+        "intro": "veins",
+        "behavior": "Swarm of 4. Weak individually, ruinous in clumps. Area attack clears all."
+      },
+      "CLOT_BRUTE": {
+        "intro": "veins",
+        "behavior": "Heavy slow bruiser. Blocks the path in chases. Must be slid under or vaulted."
+      },
+      "STONE_HANDMAIDEN": {
+        "intro": "heart",
+        "behavior": "Dormant until Kael passes. Then weeps; tears slow Kael. Lantern reveals them.",
+        "dormant": true
+      },
+      "CHOIR_WRAITH": {
+        "intro": "heart",
+        "behavior": "Floats, sings. Three of them in sync stun Kael. Break sync by killing the middle one."
+      },
+      "GRAFT_KNIGHT": {
+        "intro": "belly",
+        "behavior": "Armour plated with roots. Needs Sear, riposte, or root-break to open.",
+        "kin": true
+      },
+      "SEED_EATER": {
+        "intro": "belly",
+        "behavior": "Eats root nodes to heal itself; kill nodes first. Steals pendant charge on hit: -10.",
+        "kin": true
+      },
+      "BLOOM_TURRET": {
+        "intro": "belly",
+        "behavior": "Immobile spore shooter. 3-spore arc. Sear shuts it down.",
+        "kin": true
+      }
+    },
+    "kin_rule": "kin:true enemies are connected to Malgoth's roots. Sear staggers them, pendant charge >= 50 reduces their aggro range 20%. The roots only fully ignore Kael, never the Order or Vespera's men."
+  },
+  "enemy_scaling": {
+    "hp_mult": {
+      "prologue": 1.0,
+      "jaws": 1.45,
+      "throat": 1.85,
+      "stomach": 2.3,
+      "veins": 2.6,
+      "heart": 3.1,
+      "belly": 3.7
+    },
+    "gold_mult": {
+      "prologue": 1.0,
+      "jaws": 1.15,
+      "throat": 1.3,
+      "stomach": 1.45,
+      "veins": 1.6,
+      "heart": 1.8,
+      "belly": 2.0
+    },
+    "damage_mult": {
+      "prologue": 1.0,
+      "jaws": 1.0,
+      "throat": 1.15,
+      "stomach": 1.3,
+      "veins": 1.4,
+      "heart": 1.6,
+      "belly": 1.9
+    },
+    "note": "HP and gold multipliers are already baked into every minion in rooms_v2.json. The damage multiplier is applied by your combat code."
+  },
+  "elite_set_pieces": {
+    "tithe_duel": {
+      "enemies": "TITHE_COLLECTOR",
+      "arena": "Locks a 24-tile arena with a coin barrier",
+      "mechanic": "He 'collects': every hit Kael takes steals gold; kill him to get it back x2. Gold is the HP bar for this fight.",
+      "reward": "BRIDGE_IRON (bridge) or Wraith Bone fragment (later) and double gold"
+    },
+    "spore_garden": {
+      "enemies": "SPORE_GARDENER",
+      "mechanic": "Plants 3 spore pods around the arena. Pods hatch into ROOT_PEASANTS after 6s unless destroyed. Sear destroys all pods at once.",
+      "reward": "Crimson Heart"
+    },
+    "siphon_hunt": {
+      "enemies": "BLOOD_SIPHON",
+      "mechanic": "Siphon turns invisible and drains red-colored HP first (if Kael has red_hp > 0, he is easier to track: red glow). Hunger makes it hunt you.",
+      "reward": "Antidote Leaf x2"
+    },
+    "mirror_duel": {
+      "enemies": "MIRROR_PENITENT",
+      "mechanic": "Copies Kael's last action with 0.6s delay. Fight it by using a pattern then breaking it. Riposte reflects its attack back at it.",
+      "reward": "Pendant charge +15, Crimson Heart"
+    },
+    "cage_rescue": {
+      "enemies": "DISTILLER_ADEPT",
+      "mechanic": "A captive is hanging over a vat. While the Adept lives the cage lowers 1 tile every 5s. Kill order: Adept's vats first, then Adept, or the captive is dissolved.",
+      "reward": "captive_freed flag. The saved ally returns to the rest rooms."
+    }
+  },
+  "bosses": {
+    "difficulty_note": "target_duration_s is a design target so numbers follow your damage model. hp = target_duration_s * reference_dps * 0.6.",
+    "bridge_keeper": {
+      "type": "mini",
+      "zone": "jaws",
+      "target_duration_s": 45,
+      "builds_on": [
+        "backdash"
+      ],
+      "teaches": "Telegraph reading. Tithe-themed: he throws coin shards (white) and slams a toll gate (red).",
+      "phases": [
+        {
+          "hp_pct": 100,
+          "patterns": [
+            "coin_arc x3 (white flash, riposte-able)",
+            "toll_slam (red flash, backdash through)"
+          ]
+        },
+        {
+          "hp_pct": 50,
+          "patterns": [
+            "adds: 2 ROOT_PEASANT from the gate",
+            "toll_slam double"
+          ]
+        }
+      ],
+      "drops": [
+        "WRAITH_BONE"
+      ],
+      "outro_flag": "keeper_paid_off"
+    },
+    "warden": {
+      "type": "boss",
+      "zone": "jaws",
+      "target_duration_s": 90,
+      "builds_on": [
+        "backdash",
+        "root_break"
+      ],
+      "patterns": [
+        "slam (red) -> root sweep along ground (red): backdash through",
+        "gate_close: roots wall the arena. Break any 2 of 4 gate roots to open an escape lane (root_break)",
+        "root_grab: roots drag Kael toward him. Spam-hit the root to cut free"
+      ],
+      "phases": [
+        {
+          "hp_pct": 100,
+          "note": "Learn the slam rhythm"
+        },
+        {
+          "hp_pct": 50,
+          "note": "Gate_close appears. Warden becomes faster; the oath plaque glows as the root loosens"
+        }
+      ],
+      "end": "At 10% HP the roots loosen: Bramwell appears (choice_warden). The fight does not end on death, it ends on the choice.",
+      "drops": [
+        "WRAITH_BONE"
+      ]
+    },
+    "hunter_captain": {
+      "type": "mini",
+      "zone": "throat",
+      "target_duration_s": 75,
+      "builds_on": [
+        "backdash",
+        "riposte window from vigil"
+      ],
+      "teaches": "First red/white flash fight with debt marker. This is the exam for the lesson from warden_vigil.",
+      "patterns": [
+        "lunge (white): riposte to remove marks",
+        "ledger_strike (red): +1 mark if hit",
+        "call_hunters: 2 HUNTER_BEAK from walls (their lunges are the same white tell)"
+      ],
+      "optional": "If Bramwell was spared he hangs caged at the edge of the arena (3 chain nodes). Break them (or one Sear) to free him: 'held the gate' payoff. Ignore him and he is dragged away: bramwell_taken.",
+      "drops": [
+        "WRAITH_BONE",
+        "SECRET: captain_ledger_page"
+      ]
+    },
+    "vespera": {
+      "type": "boss",
+      "zone": "stomach",
+      "target_duration_s": 120,
+      "builds_on": [
+        "backdash",
+        "riposte",
+        "target_priority (vat_hall)"
+      ],
+      "patterns": [
+        "three vial colours: red = poison pool, green = slow, blue = confusion. RED/GREEN/BLUE flash tell.",
+        "reflect: Kael can riposte a vial back onto a vat or onto Vespera",
+        "vat_drain: she drinks from the vat Kael ignored to heal. Break vats in the colour order of the puzzle in vat_hall (recipe in note_crypt_recipe)."
+      ],
+      "new_twist": "If potions_drunk >= 5, her vials 'recognise' Kael: she heals from his red_hp (red_hp / 3 per hit). This is the first boss that punishes hunger.",
+      "end": "She does not reveal the potion secret in a monologue. She confirms it. If Kael found vespera_gift bottles she addresses them by number.",
+      "drops": [
+        "WRAITH_BONE_OR_SECRET_VIAL"
+      ]
+    },
+    "morvane": {
+      "type": "boss",
+      "zone": "heart",
+      "target_duration_s": 150,
+      "builds_on": [
+        "riposte",
+        "debt_marker",
+        "pendant Sear/Lantern"
+      ],
+      "patterns": [
+        "stamp: red-flash AoE",
+        "ledger_strike: adds debt mark when hit",
+        "guillotine (3 marks): heavy hit, only avoidable by riposte or Ward (50 charge)",
+        "audit: calls 3 beak hunters from the walls; each carries a white tell"
+      ],
+      "phases": [
+        {
+          "hp_pct": 100,
+          "note": "Learn mark rhythm"
+        },
+        {
+          "hp_pct": 60,
+          "note": "Masks: 2 copies, only one has the ledger (mirror_duel reuse)"
+        },
+        {
+          "hp_pct": 25,
+          "note": "Burns the ledger page to prevent evidence. Kael must keep the last page alive from fire. This is the only 'rescue an object' beat."
+        }
+      ],
+      "drops": [
+        "LEDGER_LAST_PAGE",
+        "WARD_UNLOCK"
+      ]
+    },
+    "root_gardener": {
+      "type": "mini",
+      "zone": "belly",
+      "target_duration_s": 120,
+      "builds_on": [
+        "root_break",
+        "target_priority",
+        "pendant Sear"
+      ],
+      "teaches": "Pre-final exam mixing verbs: nodes grow, a bloom heals him, Sear shuts the bloom.",
+      "patterns": [
+        "plant_nodes: 3 nodes grow; each heals him per second until broken (root_break)",
+        "bloom_turret: 2 BLOOM_TURRETS appear; Sear stops them",
+        "seed_eater_swarm: 2 SEED_EATERS steal pendant charge; kill priority"
+      ],
+      "drops": [
+        "SEED_SHARD",
+        "PENDANT_SEAL_PART"
+      ],
+      "narrative": "The gardener is the Queen's former head gardener, now half tree. He asks to be cut down."
+    },
+    "malgoth": {
+      "type": "final",
+      "zone": "belly",
+      "target_duration_s": 240,
+      "builds_on": [
+        "backdash",
+        "root_break",
+        "riposte",
+        "pendant (all three abilities)",
+        "hunger"
+      ],
+      "phases": [
+        {
+          "id": 1,
+          "hp_pct": 100,
+          "name": "Gorging",
+          "patterns": [
+            "root_slam (red)",
+            "feed_nodes: 4 root nodes heal him (root_break)",
+            "spit_adds: 2 kin enemies per cycle"
+          ],
+          "hunger_rule": "He heals 1% HP per second per 10 red_hp Kael carries. Hunger makes the final fight longer; that is the point."
+        },
+        {
+          "id": 2,
+          "hp_pct": 60,
+          "name": "Bargain",
+          "trigger": "boss_malgoth_phase2 dialogue",
+          "patterns": [
+            "Pendant required: Sear removes his armour; Lantern reveals the true heart; Ward blocks the swallow attack"
+          ],
+          "pendant_shield": "Current pendant charge becomes a damage shield (1 charge = 1 shield point) vs his 'swallow' attack",
+          "choice_embed": "During the bargain dialogue, the pendant pulses once. If potions_drunk >= 10 the pulse goes dark and he gains a one-time heal (Malgoth smells the sap)."
+        },
+        {
+          "id": 3,
+          "hp_pct": 25,
+          "name": "Hollow Throne",
+          "patterns": [
+            "arena collapse into belly pits",
+            "name_call: if all 7 name notes were submitted, Kael can call names; each name staggers Malgoth 1s (14 names total)",
+            "riposte on 'swallow' = stagger + 12% damage"
+          ]
+        }
+      ],
+      "end": "Phase 3 ends at 1 HP. The fight is not won by damage: the ending_choice appears and the final blow is cutscene-driven."
+    }
+  },
+  "events": {
+    "chase_cull_line": {
+      "id": "veins_chase",
+      "description": "Veins rooms 1-2. The Cull Line (a wall of Order fire and lashing roots) pursues Kael. 1.6 to 1.8 tiles/s. Never kills instantly; it deals 30 damage and pushes Kael forward.",
+      "pulse_stall": "Every pulse (every 3s) the line stalls for 0.4s. Experienced players can chain stalls.",
+      "hazards": [
+        "vein_current: pushes Kael in a direction; ride with it for speed, fight against it to reach a pickup",
+        "moving_platform on y axis (veins_1) and x axis beat-synced (clock)",
+        "PULSE_WORM moves on the same beat so the chase has rhythm"
+      ],
+      "cameo": "morvane_veins: Morvane above, ledger visible, speaks over the whole chase."
+    },
+    "vex_trapped_choice": {
+      "room": "veins_2",
+      "description": "Vex is pinned under a clot at a platform. Freeing him costs 4s of chase time. If the player does not, flag vex_left is set; he never appears again and Vex's shop is gone in Heart.",
+      "reward_if_saved": "Vex gives the Throat/Veins shortcut map and sells at cost."
+    },
+    "cocoon_safety": "All COCOON props have a 10-tile safe radius with no minions (fixes enemy patrol overlapping the emotional moments).",
+    "gift_bottles": {
+      "kind": "GIFT_BOTTLE",
+      "locations": [
+        "gatehouse",
+        "throat_3",
+        "veins_2"
+      ],
+      "description": "Vespera sends a bottle with a sweet note ('Hope it suits your taste, dear'). Drinking it heals fully, +1 potion (counted), -20 charge. After the Vespera fight, they become the 'Draughts of Mercy': pour out to gain pendant charge +10 each.",
+      "note_ids": [
+        "vespera_gift_1",
+        "vespera_gift_2",
+        "vespera_gift_3"
+      ]
+    },
+    "alcove_siege": {
+      "id": "alcove_siege",
+      "room": "throat_3",
+      "trigger": "First arrival at throat_3 after hunter_captain is defeated. After the Warden, Aldric moved the survivors to the Refugee Alcove; the Order tracked them there.",
+      "why_here": "The camp is 7 rooms behind the Warden. Staging the siege in the alcove avoids forcing a backtrack. The camp becomes 'abandoned' after the Warden and never needs a revisit.",
+      "design": "3 waves of Order hunters, 90s. Bram (x=7) and Aldric (x=33) are cornered at opposite ends of a 40-tile room; both take damage when Kael is far from them. Kael cannot guard both.",
+      "siege_choice": {
+        "kind": "forced tradeoff",
+        "text": "Both are in danger. When the last wave breaks, only one of them is still standing.",
+        "resolution": "Whoever Kael stayed closest to survives. The other is carried off. The choice is by action, not by a menu, though a menu fallback exists for controller-less testing.",
+        "choice_a": {
+          "label": "Stay with Bram",
+          "sets": [
+            "siege_loss_aldric"
+          ],
+          "siege_loss": "aldric",
+          "effect": "Aldric is captured and held in the Distillery cage. His hints and training are unavailable until freed (a chalk note stands in for the hint at vat_hall)."
+        },
+        "choice_b": {
+          "label": "Stay with Aldric",
+          "sets": [
+            "siege_loss_bram"
+          ],
+          "siege_loss": "bram",
+          "effect": "Bram is taken to the Distillery cage. Forge tier 2 is unavailable until he is freed. Aldric keeps training at every rest."
+        },
+        "default_if_both_ignored": {
+          "siege_loss": "both",
+          "effect": "Both are caged in the Distillery (2 cages)."
+        }
+      },
+      "recovery": "cage_rescue elite fight in the Distillery frees the captive (captive_freed). Fail it and the ally dies (ally_lost). Rescued allies return to sanctuary / approach.",
+      "camp_state": "camp 'abandoned' after boss_warden_defeated (NPCs removed, debris added)."
+    }
+  },
+  "puzzles": {
+    "gatehouse_roots": "2 root nodes, strike both within 8s to retract gate roots (teaches root_break).",
+    "bridge_gate": "Lever on the platform. Gate in the bridge's end. (Fixed: lever and potion no longer share tiles.)",
+    "vigil_gate": "Riposte trial: 3 perfect parries on Aldric's dummy in the vigil opens the gate.",
+    "crypt_vats": "2 valves open the gate to the recipe chest.",
+    "vat_order": "3 vats (red, green, blue). Hit them in order of Recipe No. 14 (found in the crypt). Wrong order floods the room with acid (hunger damage). Reward: vat_alcove (Antidote Leaf + Crimson Heart).",
+    "clock_gear": "Lever at mid-height unlocks the gate at the top. Behemoth Plate is on a platform behind the gate. (Fixed: plate and potion no longer share a tile.)",
+    "queens_dressing_room": "Pendant gate; requires 25 charge via Lantern to open. Reward: Pendant Fragment.",
+    "chase_gates": "In veins rooms, doors open only if the pulse is on a beat."
+  },
+  "economy_and_forge": {
+    "forge_tiers": {
+      "tier1": {
+        "name": "Steel Sword + Leather Armour",
+        "needs": {
+          "BRIDGE_IRON": 3,
+          "gold": 120
+        },
+        "where": "camp (Bram)"
+      },
+      "tier2": {
+        "name": "Paladin Armour + Holy Sword",
+        "needs": {
+          "ARMOR_RELIC": 1,
+          "WRAITH_BONE": 2,
+          "gold": 300
+        },
+        "where": "throat_3 (Bram) or sanctuary",
+        "note": "Bones now drop from bridge_keeper, warden and hunter_captain, so Kael can forge tier 2 BEFORE Vespera."
+      },
+      "tier3": {
+        "name": "Pendant Seal",
+        "needs": "All materials incl. SEED_SHARD and PENDANT_FRAGMENT",
+        "where": "approach or memory",
+        "effect": "Pendant charge cap +25, riposte restores 6 charge."
+      }
+    },
+    "pickups_per_zone": "Crimson Hearts (max HP) +1 per major room; Antidote Leaves everywhere but fewer where hunger is hardest (veins)."
+  },
+  "checkpoints": {
+    "rule": "A save point exists before every boss and mid-zone. Save rests: heal fully (unless Hollow cap), +10 charge (cap 40).",
+    "save_rooms": [
+      "chaos_square",
+      "camp",
+      "warden_vigil",
+      "throat_3",
+      "vat_hall",
+      "sanctuary",
+      "gallery_wing",
+      "clock",
+      "approach",
+      "memory"
+    ],
+    "death": "Respawn at last save, no gold loss, but red_hp is kept. Gentle death is on purpose: hunger is the real punishment."
+  },
+  "aldric_access": {
+    "problem_fixed": "Aldric used to be only in the camp; hints for later bosses needed 10+ rooms of backtracking.",
+    "rest_rooms": [
+      "camp",
+      "warden_vigil",
+      "throat_3",
+      "sanctuary",
+      "approach"
+    ],
+    "hints": {
+      "warden": "warden_vigil",
+      "hunter_captain": "warden_vigil (riposte lesson covers the white/red flash code)",
+      "vespera": "throat_3 (aldric_hint_vespera). Fallback if he is captured: chalk note sign in vat_hall.",
+      "morvane": "sanctuary (needs him freed if he was the siege loss)",
+      "malgoth": "approach"
+    }
+  }
+}

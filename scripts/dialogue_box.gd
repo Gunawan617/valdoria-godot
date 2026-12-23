@@ -166,7 +166,9 @@ func _show_current_line() -> void:
 	var entry: Dictionary = lines[line_index]
 	_clear_choices()
 	speaker_label.text = entry.get("speaker", "???")
-	body_label.text = entry.get("text", "")
+	var raw_text: String = String(entry.get("text", ""))
+	raw_text = raw_text.replace("{potions_drunk}", str(StoryState.potions_drunk))
+	body_label.text = raw_text
 	body_label.visible_characters = 0
 	char_progress = 0.0
 	last_visible_chars = 0

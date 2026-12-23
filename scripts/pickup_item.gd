@@ -15,7 +15,11 @@ enum ItemKind {
 	ANTIDOTE_LEAF = 7,
 	BRIDGE_IRON = 8,
 	WRAITH_BONE = 9,
-	BEHEMOTH_PLATE = 10
+	BEHEMOTH_PLATE = 10,
+	HEALTH_POTION = 11,
+	GIFT_BOTTLE = 12,
+	PENDANT_FRAGMENT = 13,
+	SEED_SHARD = 14
 }
 
 @export var item_kind: ItemKind = ItemKind.GOLD_COINS
@@ -67,6 +71,15 @@ func _ready() -> void:
 		ItemKind.ARMOR_RELIC:
 			sprite.frame_coords = Vector2i(3, 2)
 			sprite.modulate = Color(1.0, 0.9, 0.5)
+		ItemKind.HEALTH_POTION:
+			sprite.frame_coords = Vector2i(4, 2)
+			sprite.modulate = Color(1.0, 0.45, 0.45)
+		ItemKind.GIFT_BOTTLE:
+			sprite.frame_coords = Vector2i(4, 2)
+			sprite.modulate = Color(1.0, 0.3, 0.75)
+		ItemKind.PENDANT_FRAGMENT, ItemKind.SEED_SHARD:
+			sprite.frame_coords = Vector2i(1, 2)
+			sprite.modulate = Color(0.45, 1.0, 0.75)
 		_:
 			sprite.frame_coords = Vector2i(int(item_kind), 2)
 	body_entered.connect(_on_body_entered)
@@ -75,6 +88,14 @@ func _process(delta: float) -> void:
 	bob_timer += delta * 4.0
 	if sprite:
 		sprite.position.y = sin(bob_timer) * 3.0
+	# Magnetic Soul/Gold/Heart Orb pull (Soul of Darkness feel!)
+	if item_kind == ItemKind.GOLD_COINS or item_kind == ItemKind.CRIMSON_HEART:
+		var pl := get_tree().get_first_node_in_group("player") as Node2D
+		if pl:
+			var target := pl.global_position + Vector2(0, -18)
+			var dist := global_position.distance_to(target)
+			if dist < 92.0 and dist > 2.0:
+				global_position = global_position.move_toward(target, 240.0 * delta)
 
 func _toast(player: HeroPlayer, msg: String) -> void:
 	player.emit_signal("status_toast", msg)
@@ -107,9 +128,23 @@ func _on_body_entered(body: Node) -> void:
 		ItemKind.ANTIDOTE_LEAF:
 			StoryState.add_leaf(1)
 			_toast(player, "Antidote Leaf (x%d). Press [G] to use: slow heal, no sap." % StoryState.leaves)
-		ItemKind.POTION_VIAL:
+		ItemKind.POTION_VIAL, ItemKind.HEALTH_POTION:
 			player.add_potion(1)
 			_toast(player, "Got 1 " + StoryState.get_potion_display_name() + "! Press [H] to drink.")
+		ItemKind.GIFT_BOTTLE:
+			player.add_potion(1)
+			var gnotes: Dictionary = StoryState.lore_data.get("gift_bottle_notes", {})
+			var gtxt := String(gnotes.get(note_id, "For the road, sweet boy. - V."))
+			_toast(player, "Gift Bottle: " + gtxt)
+			note_id = "" # handled via gift note toast
+		ItemKind.PENDANT_FRAGMENT:
+			StoryState.add_material("pendant_fragment")
+			StoryState.add_pendant_charge(20)
+			_toast(player, "Pendant Fragment found! (+20 Pendant Charge)")
+		ItemKind.SEED_SHARD:
+			StoryState.add_material("seed_shard")
+			StoryState.add_pendant_charge(20)
+			_toast(player, "Seed Shard collected! Bram can forge the Pendant Seal.")
 		ItemKind.TREASURE_CHEST:
 			player.add_gold(60)
 			player.add_potion(1)

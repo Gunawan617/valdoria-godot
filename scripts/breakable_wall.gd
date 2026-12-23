@@ -11,6 +11,7 @@ var sfx_break: AudioStream = preload("res://assets/audio/sfx_wall_break.wav")
 var sprite: Sprite2D
 
 func _ready() -> void:
+	add_to_group("secret_walls")
 	if has_node("Sprite2D"):
 		sprite = $Sprite2D
 

@@ -7,6 +7,7 @@ class_name TitleScreen
 @onready var skip_btn: Button = $UI/CenterBox/VBox/QuickPlayBtn
 @onready var ending_btn: Button = $UI/CenterBox/VBox/EndingBtn
 
+var continue_btn: Button = null
 var bgm_player: AudioStreamPlayer
 var confirm_sfx: AudioStream = preload("res://assets/audio/sfx_dialogue_next.wav")
 
@@ -18,6 +19,19 @@ func _ready() -> void:
 	bgm_player.finished.connect(func(): bgm_player.play())
 	bgm_player.play()
 
+	if StoryState.has_disk_save():
+		var vbox := $UI/CenterBox/VBox
+		continue_btn = Button.new()
+		continue_btn.custom_minimum_size = Vector2(196, 26)
+		continue_btn.text = "Lanjutkan Save Terakhir"
+		continue_btn.add_theme_color_override("font_color", Color(0.62, 1.0, 0.72))
+		vbox.add_child(continue_btn)
+		vbox.move_child(continue_btn, start_btn.get_index())
+		continue_btn.pressed.connect(func():
+			if StoryState.load_from_disk():
+				_go("res://scenes/main_game.tscn")
+		)
+
 	start_btn.pressed.connect(func():
 		StoryState.reset_run()
 		_go("res://scenes/prologue_cutscene.tscn")
@@ -27,7 +41,10 @@ func _ready() -> void:
 		_go("res://scenes/main_game.tscn")
 	)
 	ending_btn.pressed.connect(func(): _go("res://scenes/ending_cutscene.tscn"))
-	start_btn.grab_focus()
+	if continue_btn:
+		continue_btn.grab_focus()
+	else:
+		start_btn.grab_focus()
 
 func _go(scene_path: String) -> void:
 	var p := AudioStreamPlayer.new()
